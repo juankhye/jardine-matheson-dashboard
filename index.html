@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jardine Matheson (JM SP) — First Principles Research Dashboard</title>
+<meta name="description" content="Hedge-fund quality interactive research dashboard for Jardine Matheson Holdings (JM SP). Built from primary broker research." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<style>
+:root{
+  --bg-0:#06080f;
+  --bg-1:#0b0f1a;
+  --bg-2:#101626;
+  --bg-3:#172033;
+  --line:#1f2a44;
+  --line-2:#2a3756;
+  --txt-0:#f4f6fb;
+  --txt-1:#c8cfde;
+  --txt-2:#8b95a8;
+  --txt-3:#5d6678;
+  --gold:#d4af37;
+  --gold-dim:#a98a2c;
+  --green:#3fc59a;
+  --red:#ff5b6e;
+  --blue:#6aa8ff;
+  --purple:#a888ff;
+  --orange:#ff8a3d;
+  --jardine:#1d3461;
+  --astra:#00529b;
+  --hkl:#0a4d68;
+  --dfi:#7f1734;
+  --jcc:#c5701c;
+  --moh:#3a2b5e;
+  --jpac:#2b4a3a;
+  --grad-hero: radial-gradient(1200px 600px at 80% -10%, rgba(212,175,55,.18), transparent 60%),
+               radial-gradient(800px 500px at 10% 20%, rgba(106,168,255,.14), transparent 60%),
+               linear-gradient(180deg, #06080f 0%, #0b0f1a 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter', system-ui, -apple-system, sans-serif;
+  background:var(--bg-0);
+  color:var(--txt-1);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--gold);color:#000}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg-1)}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold-dim)}
+
+a{color:var(--gold);text-decoration:none}
+a:hover{color:#fff}
+
+/* ============= NAV ============= */
+nav#topnav{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(6,8,15,.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+  transition:all .25s ease;
+}
+.nav-inner{
+  max-width:1480px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;gap:24px;
+}
+.nav-brand{
+  display:flex;align-items:center;gap:14px;
+  font-weight:800;color:#fff;letter-spacing:-.02em;
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:9px;
+  background:linear-gradient(135deg,var(--gold) 0%,#9a7826 100%);
+  display:grid;place-items:center;color:#000;font-weight:900;
+  font-family:'Playfair Display',serif;font-size:20px;
+  box-shadow:0 4px 20px rgba(212,175,55,.4);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{font-size:15px}
+.brand-sub{font-size:11px;color:var(--txt-2);font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-1);font-size:12.5px;font-weight:500;
+  padding:8px 12px;border-radius:7px;
+  letter-spacing:.01em;
+  transition:all .18s;
+  white-space:nowrap;
+}
+.nav-links a:hover{background:var(--bg-2);color:#fff}
+.nav-cta{
+  background:linear-gradient(135deg,var(--gold),var(--gold-dim));
+  color:#000 !important;font-weight:700;font-size:12px;
+  padding:9px 18px !important;border-radius:8px;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(212,175,55,.4)}
+
+@media (max-width: 1100px){
+  .nav-links{display:none}
+}
+
+/* ============= HERO ============= */
+.hero{
+  background:var(--grad-hero);
+  position:relative;overflow:hidden;
+  padding:80px 28px 60px;
+  border-bottom:1px solid var(--line);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(212,175,55,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,175,55,.04) 1px, transparent 1px);
+  background-size:50px 50px;
+  mask:radial-gradient(ellipse at center, black 30%, transparent 80%);
+  pointer-events:none;
+}
+.hero-inner{max-width:1480px;margin:0 auto;position:relative}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,175,55,.1);color:var(--gold);
+  border:1px solid rgba(212,175,55,.3);
+  padding:6px 14px;border-radius:50px;
+  font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.hero h1{
+  font-family:'Playfair Display', serif;
+  font-size:clamp(40px, 6vw, 78px);
+  font-weight:900;color:#fff;
+  letter-spacing:-.03em;line-height:1;
+  max-width:1100px;margin-bottom:18px;
+}
+.hero h1 .accent{color:var(--gold);font-style:italic}
+.hero-sub{
+  color:var(--txt-1);font-size:clamp(15px, 1.4vw, 19px);
+  max-width:780px;margin-bottom:48px;font-weight:400;
+}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:14px 28px;
+  margin-bottom:48px;font-size:13px;color:var(--txt-2);
+}
+.hero-meta span b{color:var(--txt-0);font-weight:600}
+
+/* counters */
+.counters{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+.counter{
+  background:var(--bg-1);padding:24px 22px;
+  position:relative;transition:background .2s;
+}
+.counter:hover{background:var(--bg-2)}
+.counter-label{
+  font-size:10.5px;font-weight:600;
+  color:var(--txt-2);letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.counter-value{
+  font-family:'JetBrains Mono', monospace;
+  font-size:34px;font-weight:700;color:#fff;
+  line-height:1;letter-spacing:-.02em;
+}
+.counter-value .unit{font-size:18px;color:var(--gold);margin-left:2px}
+.counter-delta{
+  font-size:12px;margin-top:8px;font-weight:600;
+  display:flex;align-items:center;gap:4px;
+}
+.counter-delta.up{color:var(--green)}
+.counter-delta.down{color:var(--red)}
+.counter-delta.neutral{color:var(--txt-2)}
+
+/* ============= SECTION ============= */
+section{padding:80px 28px;border-bottom:1px solid var(--line);position:relative}
+.sec-inner{max-width:1480px;margin:0 auto}
+.sec-eyebrow{
+  display:inline-block;
+  font-size:11px;font-weight:700;letter-spacing:.18em;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:14px;
+}
+.sec-title{
+  font-family:'Playfair Display', serif;
+  font-size:clamp(30px, 4vw, 50px);font-weight:800;
+  color:#fff;letter-spacing:-.025em;line-height:1.05;
+  margin-bottom:14px;max-width:1000px;
+}
+.sec-title em{color:var(--gold);font-style:italic}
+.sec-desc{
+  color:var(--txt-1);font-size:16px;max-width:820px;
+  margin-bottom:44px;
+}
+
+/* ============= FIRST PRINCIPLES ============= */
+.fp-grid{
+  display:grid;grid-template-columns:1.05fr 1fr;
+  gap:40px;align-items:start;
+}
+@media (max-width:1000px){.fp-grid{grid-template-columns:1fr}}
+.fp-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;padding:32px;
+}
+.fp-card h3{
+  color:#fff;font-size:22px;font-weight:700;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.fp-card h3 .num{
+  font-family:'Playfair Display',serif;color:var(--gold);
+  font-size:18px;font-style:italic;font-weight:400;
+}
+.fp-card p{color:var(--txt-1);margin-bottom:14px;font-size:14.5px}
+.fp-card p strong{color:#fff}
+.fp-key{
+  background:rgba(212,175,55,.07);border-left:3px solid var(--gold);
+  padding:14px 18px;border-radius:0 8px 8px 0;margin-top:8px;
+  font-size:13.5px;color:var(--txt-1);
+}
+.fp-key b{color:var(--gold)}
+
+.fp-quick{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px;
+}
+.fp-quick div{
+  background:var(--bg-2);padding:14px;border-radius:9px;
+  border:1px solid var(--line);
+}
+.fp-quick small{color:var(--txt-2);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.fp-quick strong{display:block;color:#fff;font-size:18px;margin-top:4px}
+
+/* ============= TIMELINE ============= */
+.timeline{
+  position:relative;padding:30px 0;
+  margin-top:30px;
+}
+.timeline::before{
+  content:'';position:absolute;
+  left:50%;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom, transparent, var(--line-2) 5%, var(--line-2) 95%, transparent);
+  transform:translateX(-50%);
+}
+.tl-row{
+  display:grid;grid-template-columns:1fr 60px 1fr;gap:14px;
+  margin-bottom:30px;align-items:start;
+}
+.tl-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  padding:18px 20px;border-radius:11px;font-size:13.5px;
+  transition:all .2s;
+}
+.tl-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.tl-card .y{
+  font-family:'Playfair Display',serif;font-size:22px;
+  font-weight:900;color:var(--gold);margin-bottom:4px;
+}
+.tl-card h4{color:#fff;font-size:14.5px;margin-bottom:5px}
+.tl-card p{color:var(--txt-2);font-size:12.5px;line-height:1.5}
+.tl-dot{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--gold);margin:25px auto 0;
+  box-shadow:0 0 0 4px var(--bg-0), 0 0 20px var(--gold);
+}
+.tl-row.right .tl-card:first-child{visibility:hidden}
+.tl-row.left .tl-card:last-child{visibility:hidden}
+@media (max-width:800px){
+  .timeline::before{left:18px}
+  .tl-row{grid-template-columns:36px 1fr;gap:14px}
+  .tl-row.right .tl-card:first-child,.tl-row.left .tl-card:last-child{display:none}
+  .tl-row .tl-card{order:2}
+  .tl-dot{margin:20px auto 0;order:1}
+}
+
+/* ============= STRUCTURE TREE ============= */
+.tree{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:16px;padding:36px;margin-top:30px;
+  overflow-x:auto;
+}
+.tree-root{display:flex;justify-content:center;margin-bottom:40px}
+.tree-node{
+  background:linear-gradient(135deg, var(--bg-2), var(--bg-3));
+  border:1px solid var(--line-2);
+  padding:18px 22px;border-radius:12px;text-align:center;
+  min-width:240px;position:relative;
+  transition:all .2s;
+}
+.tree-node:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 8px 30px rgba(212,175,55,.15)}
+.tree-node.parent{
+  background:linear-gradient(135deg,#1f2a44,#2c3a5c);
+  border:2px solid var(--gold);
+  min-width:340px;padding:22px;
+}
+.tree-node h5{color:#fff;font-size:15px;font-weight:700;margin-bottom:5px}
+.tree-node small{color:var(--txt-2);font-size:11.5px;display:block;margin-bottom:8px}
+.tree-node .stake{
+  display:inline-block;background:var(--gold);color:#000;
+  padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;
+}
+.tree-node .biz{color:var(--txt-1);font-size:12px;margin-top:8px;line-height:1.5}
+.tree-children{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:16px;
+}
+.tree-line-down{
+  display:flex;justify-content:center;
+  height:30px;position:relative;
+}
+.tree-line-down::before{
+  content:'';width:2px;height:100%;
+  background:var(--line-2);
+}
+
+/* ============= MAP ============= */
+.map-wrap{
+  display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:30px;
+}
+@media (max-width:900px){.map-wrap{grid-template-columns:1fr}}
+#map{
+  height:600px;border-radius:14px;border:1px solid var(--line);
+  background:var(--bg-1);
+}
+.leaflet-container{background:var(--bg-1) !important;font-family:'Inter',sans-serif !important}
+.leaflet-popup-content-wrapper{
+  background:var(--bg-2) !important;color:var(--txt-0) !important;
+  border:1px solid var(--gold) !important;border-radius:10px !important;
+}
+.leaflet-popup-tip{background:var(--bg-2) !important}
+.leaflet-popup-content{margin:14px 16px !important;font-size:12.5px !important}
+.leaflet-popup-content h4{color:var(--gold);margin-bottom:6px;font-size:14px;font-weight:700}
+.leaflet-popup-content small{color:var(--txt-2)}
+.map-legend{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;padding:24px;
+  display:flex;flex-direction:column;gap:14px;
+  align-self:stretch;
+}
+.map-legend h4{color:#fff;font-size:14px;margin-bottom:6px;letter-spacing:.02em}
+.map-legend small{color:var(--txt-2);font-size:11.5px}
+.legend-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--txt-1);
+  cursor:pointer;padding:7px 8px;border-radius:7px;
+  transition:background .15s;
+}
+.legend-item:hover{background:var(--bg-2)}
+.legend-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid #fff;flex-shrink:0;
+}
+.legend-stat{
+  margin-top:auto;
+  background:var(--bg-2);border:1px solid var(--line);
+  padding:14px;border-radius:10px;
+  font-size:12.5px;color:var(--txt-1);
+}
+.legend-stat b{color:var(--gold)}
+
+/* ============= BUSINESS CARDS ============= */
+.biz-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(380px, 1fr));
+  gap:22px;margin-top:34px;
+}
+.biz-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;
+  transition:all .25s;display:flex;flex-direction:column;
+}
+.biz-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.biz-head{padding:20px 24px;color:#fff;position:relative}
+.biz-head::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,0,0,.2),transparent);
+  pointer-events:none;
+}
+.biz-head h3{font-size:22px;font-weight:800;margin-bottom:3px;letter-spacing:-.01em}
+.biz-head .biz-tagline{font-size:12.5px;opacity:.85;font-weight:500}
+.biz-stake-pill{
+  position:absolute;top:18px;right:20px;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(10px);
+  padding:5px 11px;border-radius:50px;
+  font-size:11px;font-weight:700;color:#fff;
+}
+.biz-body{padding:22px 24px;flex-grow:1;display:flex;flex-direction:column}
+.biz-body h4{font-size:13px;color:var(--gold);margin:6px 0 10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.biz-body p{font-size:13.5px;color:var(--txt-1);margin-bottom:12px}
+.biz-stats{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+}
+.biz-stat{background:var(--bg-2);padding:11px;border-radius:8px}
+.biz-stat small{color:var(--txt-2);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.biz-stat b{display:block;color:#fff;font-family:'JetBrains Mono',monospace;font-size:16px;margin-top:3px}
+.biz-tag{
+  display:inline-block;background:var(--bg-2);
+  color:var(--txt-1);padding:3px 9px;border-radius:5px;
+  font-size:11px;margin-right:6px;margin-bottom:5px;font-weight:500;
+}
+.biz-tag.green{background:rgba(63,197,154,.12);color:var(--green)}
+.biz-tag.red{background:rgba(255,91,110,.12);color:var(--red)}
+.biz-tag.gold{background:rgba(212,175,55,.12);color:var(--gold)}
+
+/* ============= CHARTS ============= */
+.chart-grid{display:grid;gap:24px;margin-top:30px}
+.chart-row-2{grid-template-columns:1fr 1fr}
+.chart-row-3{grid-template-columns:repeat(3,1fr)}
+.chart-row-12{grid-template-columns:1fr 1.5fr}
+@media (max-width:1100px){.chart-row-2,.chart-row-3,.chart-row-12{grid-template-columns:1fr}}
+.chart-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;padding:24px;
+}
+.chart-card h4{color:#fff;font-size:15px;font-weight:700;margin-bottom:6px}
+.chart-card .chart-sub{color:var(--txt-2);font-size:12px;margin-bottom:18px}
+.chart-card .source{color:var(--txt-3);font-size:10.5px;margin-top:14px;font-style:italic}
+.chart-canvas-wrap{position:relative;height:280px}
+.chart-canvas-wrap.tall{height:340px}
+
+/* ============= VALUATION ============= */
+.val-table{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;width:100%;
+  border-collapse:collapse;font-size:13.5px;
+}
+.val-table th,.val-table td{
+  padding:13px 18px;text-align:left;
+  border-bottom:1px solid var(--line);
+}
+.val-table th{
+  background:var(--bg-2);color:var(--gold);
+  font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+}
+.val-table td{color:var(--txt-1)}
+.val-table td:first-child{color:#fff;font-weight:600}
+.val-table td.num{font-family:'JetBrains Mono',monospace;text-align:right}
+.val-table tr.total{background:rgba(212,175,55,.08)}
+.val-table tr.total td{font-weight:700;color:#fff;border-top:2px solid var(--gold)}
+.val-table tr:hover{background:var(--bg-2)}
+
+.val-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-top:30px}
+@media(max-width:1100px){.val-grid{grid-template-columns:1fr}}
+
+.val-target{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;
+}
+.val-target-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:12px;padding:20px;text-align:center;
+}
+.val-target-card .broker{
+  font-size:11px;color:var(--txt-2);text-transform:uppercase;
+  letter-spacing:.08em;font-weight:700;margin-bottom:8px;
+}
+.val-target-card .price{
+  font-family:'JetBrains Mono',monospace;
+  color:#fff;font-size:30px;font-weight:700;line-height:1;
+}
+.val-target-card .upside{
+  font-size:13px;color:var(--green);font-weight:600;margin-top:6px;
+}
+.val-target-card .meta{font-size:11.5px;color:var(--txt-3);margin-top:5px}
+
+/* ============= BULL/BEAR ============= */
+.bb-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px;
+}
+@media(max-width:900px){.bb-grid{grid-template-columns:1fr}}
+.bb-col{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;padding:28px;
+}
+.bb-col.bull{border-color:rgba(63,197,154,.3)}
+.bb-col.bear{border-color:rgba(255,91,110,.3)}
+.bb-col h3{
+  color:#fff;font-size:22px;font-weight:800;margin-bottom:6px;
+  display:flex;align-items:center;gap:10px;
+}
+.bb-col.bull h3{color:var(--green)}
+.bb-col.bear h3{color:var(--red)}
+.bb-col h3 .icon{font-size:24px}
+.bb-col .bb-sub{color:var(--txt-2);font-size:13px;margin-bottom:24px}
+.bb-pt{
+  background:var(--bg-2);border:1px solid var(--line);
+  border-left:3px solid;padding:16px 18px;
+  border-radius:0 9px 9px 0;margin-bottom:14px;
+  transition:all .2s;
+}
+.bb-col.bull .bb-pt{border-left-color:var(--green)}
+.bb-col.bear .bb-pt{border-left-color:var(--red)}
+.bb-pt:hover{transform:translateX(4px)}
+.bb-pt h5{color:#fff;font-size:14.5px;font-weight:700;margin-bottom:6px}
+.bb-pt p{color:var(--txt-1);font-size:13px}
+.bb-pt .src{color:var(--txt-3);font-size:10.5px;margin-top:6px;display:block;font-style:italic}
+
+/* ============= RISKS GRID ============= */
+.risk-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:18px;margin-top:30px;
+}
+.risk-card{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:12px;padding:22px;position:relative;
+  transition:all .2s;
+}
+.risk-card:hover{border-color:var(--red);transform:translateY(-2px)}
+.risk-card .cat{
+  font-size:11px;color:var(--red);font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;
+}
+.risk-card h4{color:#fff;font-size:16px;font-weight:700;margin-bottom:8px}
+.risk-card p{color:var(--txt-1);font-size:13px}
+.risk-card .sev{
+  position:absolute;top:18px;right:18px;
+  display:flex;gap:3px;
+}
+.risk-card .sev span{width:6px;height:14px;background:var(--line-2);border-radius:1px}
+.risk-card .sev span.on{background:var(--red)}
+
+/* ============= CATALYSTS ============= */
+.cat-row{
+  display:grid;grid-template-columns:200px 1fr;gap:24px;
+  padding:20px 0;border-bottom:1px solid var(--line);
+  align-items:start;
+}
+.cat-row:last-child{border-bottom:none}
+.cat-date{
+  font-family:'JetBrains Mono',monospace;
+  color:var(--gold);font-weight:700;font-size:13px;
+  letter-spacing:.05em;
+}
+.cat-date .day{color:#fff;font-size:24px;display:block;line-height:1;margin-bottom:2px}
+.cat-content h4{color:#fff;font-size:17px;margin-bottom:6px}
+.cat-content p{color:var(--txt-1);font-size:13.5px;margin-bottom:6px}
+.cat-tag{
+  display:inline-block;background:rgba(212,175,55,.12);color:var(--gold);
+  padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;
+  margin-right:6px;
+}
+
+/* ============= TRANSFORMATION ============= */
+.tx-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:18px;margin-top:30px;
+}
+.tx-card{
+  background:linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  border:1px solid var(--line);
+  padding:24px;border-radius:14px;
+}
+.tx-card .icon{
+  width:46px;height:46px;border-radius:11px;
+  background:rgba(212,175,55,.12);color:var(--gold);
+  display:grid;place-items:center;font-size:22px;font-weight:900;
+  font-family:'Playfair Display',serif;font-style:italic;
+  margin-bottom:14px;
+}
+.tx-card h4{color:#fff;font-size:16px;margin-bottom:8px}
+.tx-card p{color:var(--txt-1);font-size:13px}
+
+/* ============= FOOTER ============= */
+footer{
+  background:var(--bg-0);padding:60px 28px 30px;
+  border-top:1px solid var(--line);
+}
+.foot-inner{max-width:1480px;margin:0 auto;text-align:center}
+.foot-inner h3{
+  font-family:'Playfair Display',serif;
+  color:#fff;font-size:24px;font-weight:700;margin-bottom:14px;letter-spacing:-.01em;
+}
+.foot-inner p{color:var(--txt-2);font-size:12.5px;max-width:760px;margin:0 auto 14px}
+.foot-srcs{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0;
+}
+.foot-srcs span{
+  background:var(--bg-2);color:var(--txt-1);
+  padding:6px 12px;border-radius:50px;
+  font-size:11.5px;border:1px solid var(--line);
+}
+.foot-disclaimer{font-size:11px;color:var(--txt-3);margin-top:24px;font-style:italic}
+
+/* ============= TRADINGVIEW ============= */
+.tv-wrap{
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:14px;padding:24px;margin-top:30px;
+}
+.tradingview-widget-container{height:520px}
+
+/* ============= ANIMATIONS ============= */
+.fade-in{opacity:0;transform:translateY(20px);transition:all .8s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+[data-counter]{display:inline-block}
+
+/* small UX */
+.scroll-tip{
+  position:fixed;bottom:30px;right:30px;z-index:500;
+  background:var(--gold);color:#000;
+  width:46px;height:46px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;font-weight:900;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+  transition:transform .2s;
+}
+.scroll-tip:hover{transform:translateY(-4px)}
+.scroll-tip.show{display:flex}
+</style>
+</head>
+<body>
+
+<!-- ====================== NAV ====================== -->
+<nav id="topnav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="brand-mark">J</div>
+      <div class="brand-text">
+        <span class="brand-name">Jardine Matheson</span>
+        <span class="brand-sub">JM SP · Research Dashboard</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#fp">First Principles</a>
+      <a href="#history">History</a>
+      <a href="#structure">Structure</a>
+      <a href="#footprint">Footprint</a>
+      <a href="#segments">Segments</a>
+      <a href="#financials">Financials</a>
+      <a href="#valuation">Valuation</a>
+      <a href="#capital">Capital</a>
+      <a href="#bullbear">Bull / Bear</a>
+      <a href="#transformation">Transformation</a>
+      <a href="#risks">Risks</a>
+      <a href="#catalysts">Catalysts</a>
+      <a href="#price" class="nav-cta">Live Price ↗</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ====================== HERO ====================== -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="dot"></span>Asia Conglomerate · 194-Year Operating History · Active Transformation Underway</div>
+    <h1>Jardine Matheson <span class="accent">— from owner-operator to active capital allocator.</span></h1>
+    <p class="hero-sub">A first-principles, primary-source research dashboard on JM SP. Built from broker reports (HSBC, UBS, CLSA) and AlphaSense expert research — every number traceable. The thesis: a 194-year-old Asian conglomerate trading at a 28–42% NAV discount is dismantling its complexity, recycling $8.6bn of capital, and aligning to top-quartile 5-year TSR under a new private-equity-trained CEO.</p>
+    <div class="hero-meta">
+      <span>Listed: <b>SGX (JM SP / JARD.SI)</b></span>
+      <span>Sector: <b>Industrial Conglomerates</b></span>
+      <span>HQ: <b>Hong Kong / Bermuda</b></span>
+      <span>Founded: <b>1832, Canton (Guangzhou)</b></span>
+      <span>Market Cap: <b>~US$21–23bn</b></span>
+      <span>Reporting Currency: <b>USD</b></span>
+    </div>
+
+    <div class="counters">
+      <div class="counter">
+        <div class="counter-label">Underlying Net Profit FY25</div>
+        <div class="counter-value">$<span data-counter="1.68" data-decimals="2">0</span><span class="unit">bn</span></div>
+        <div class="counter-delta up">▲ +11% YoY</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">Capital Recycled 2021-25</div>
+        <div class="counter-value">$<span data-counter="8.6" data-decimals="1">0</span><span class="unit">bn</span></div>
+        <div class="counter-delta up">+$4.8bn in 2025 alone</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">NAV Discount</div>
+        <div class="counter-value"><span data-counter="28" data-decimals="0">0</span><span class="unit">%</span></div>
+        <div class="counter-delta down">vs. 11% HSBC target</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">2026 DPS Commitment</div>
+        <div class="counter-value">$<span data-counter="2.45" data-decimals="2">0</span></div>
+        <div class="counter-delta up">▲ +4% guaranteed</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">Net Cash (Parent, end-2025)</div>
+        <div class="counter-value">$<span data-counter="41" data-decimals="0">0</span><span class="unit">m</span></div>
+        <div class="counter-delta up">vs. $1.3bn debt FY24</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">Total Liquidity</div>
+        <div class="counter-value">$<span data-counter="15" data-decimals="0">0</span><span class="unit">bn</span></div>
+        <div class="counter-delta neutral">$8.6bn cash + $6.4bn undrawn</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">Buyback Program (Nov-25)</div>
+        <div class="counter-value">$<span data-counter="250" data-decimals="0">0</span><span class="unit">m</span></div>
+        <div class="counter-delta up">+ $330m at HKL</div>
+      </div>
+      <div class="counter">
+        <div class="counter-label">DFI Retail Outlets</div>
+        <div class="counter-value"><span data-counter="7600" data-decimals="0">0</span></div>
+        <div class="counter-delta neutral">12 Asian markets</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== FIRST PRINCIPLES ====================== -->
+<section id="fp">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 01 · Start Here</span>
+    <h2 class="sec-title">First principles: <em>what is Jardine Matheson, really?</em></h2>
+    <p class="sec-desc">If you've never heard of JM, start here. Three concepts unlock the entire investment case.</p>
+
+    <div class="fp-grid">
+      <div class="fp-card">
+        <h3><span class="num">i.</span>It is a <em style="color:var(--gold);font-style:italic">holding company</em>, not an operating business</h3>
+        <p>JM doesn't sell cars. It doesn't run hotels. It doesn't run supermarkets. It <strong>owns shares in companies that do</strong>.</p>
+        <p>Think of JM as a publicly listed Asian Berkshire Hathaway: a parent entity whose only job is to allocate capital across a portfolio of operating subsidiaries, collect dividends from them, and decide whether to buy more, sell, or buy back its own stock.</p>
+        <p>The six operating crown jewels are — <strong>Astra International</strong> (Indonesia's largest conglomerate), <strong>Hongkong Land</strong> (prime HK/Singapore real estate), <strong>DFI Retail Group</strong> (pan-Asian supermarkets, 7-Eleven, IKEA), <strong>Jardine Cycle &amp; Carriage</strong> (the SGX-listed sleeve that holds Astra), <strong>Jardine Pacific</strong> (HK engineering &amp; infrastructure — Schindler, Gammon, JEC) and <strong>Mandarin Oriental</strong> (luxury hotels — privatised Jan 2026).</p>
+        <div class="fp-key"><b>Why this matters:</b> Holding companies almost always trade at a <em>discount</em> to the sum of the parts they own. The investment debate is whether that discount narrows or stays wide.</div>
+      </div>
+
+      <div class="fp-card">
+        <h3><span class="num">ii.</span>The <em style="color:var(--gold);font-style:italic">"conglomerate discount"</em> is the entire game</h3>
+        <p>If you add up JM's stakes at market value, then subtract net debt, HSBC gets a <strong>NAV of US$101.20/share</strong>. The stock trades around US$73–78. That ~28% gap is the <strong>conglomerate discount</strong>.</p>
+        <p>Why does it exist? <strong>Family control + complexity + lack of transparency</strong>. The Keswick family (descendants of co-founders William Jardine and James Matheson, Scotsmen who set up shop in Canton in 1832) retains veto power. Investors fear they prioritise dividends over breakup value.</p>
+        <p>The 2021 buyout of Jardine Strategic for $5.6bn collapsed the historic cross-holding structure — but the discount remained. Each subsequent action (Mandarin Oriental privatisation, Vinamilk divestment, $250m buyback) is meant to chip away at it.</p>
+        <div class="fp-key"><b>The math of buybacks:</b> When a holdco trades 28% below NAV and buys back its own shares, every dollar of buyback creates ~28¢ of NAV-per-share for remaining holders. This is why CLSA calls the buyback "highly accretive."</div>
+
+        <div class="fp-quick">
+          <div><small>NAV per share (HSBC)</small><strong>$101.20</strong></div>
+          <div><small>Market price</small><strong>$72.86</strong></div>
+          <div><small>Discount today</small><strong>~28%</strong></div>
+          <div><small>5-yr historical avg</small><strong>~11%</strong></div>
+        </div>
+      </div>
+
+      <div class="fp-card">
+        <h3><span class="num">iii.</span>The 2025–2026 transformation is the <em style="color:var(--gold);font-style:italic">catalyst</em></h3>
+        <p>For decades JM was a sleepy, family-run trading house. In December 2025, <strong>Lincoln Pan</strong> took over as CEO — a private-equity-trained operator with a mandate to convert JM from a passive owner-operator into an "engaged capital manager."</p>
+        <p>The new TSR (Total Shareholder Return) framework targets <strong>top-quartile 5-year TSR vs Asian benchmarks</strong>. Tools include: (1) selling assets that don't earn their cost of capital, (2) redeploying into businesses where JM can <em>control</em> outcomes, (3) progressive dividend growth, (4) systematic buybacks.</p>
+        <p>Pan personally bought $3.5m of stock on the open market — insider conviction is real. The CFO and Head of IR have been on a global non-deal roadshow setting expectations.</p>
+        <div class="fp-key"><b>The marker on the calendar:</b> JM's <em>Investor Day on June 16, 2026</em> — where Pan will reveal the formal blueprint, hurdle rates, capital allocation rules, and Astra strategy refresh.</div>
+      </div>
+
+      <div class="fp-card">
+        <h3><span class="num">iv.</span>Where the <em style="color:var(--gold);font-style:italic">exposure</em> actually comes from</h3>
+        <p>If you buy JM, you are buying — in roughly these proportions of NAV — Hong Kong &amp; Singapore prime real estate (~47%), Indonesian autos &amp; consumer (~28%), pan-Asian supermarkets &amp; convenience (~14%), Vietnam emerging-market growth (within JC&amp;C), HK engineering cash flows (~6%), and global luxury hospitality (~9%).</p>
+        <p>Geographically: Hong Kong / China, Indonesia, Singapore, Vietnam, Malaysia, Thailand, Philippines, Cambodia, plus the global Mandarin Oriental footprint (45 hotels, 15 residences).</p>
+        <p>Reporting currency is <strong>USD</strong> — but earnings are generated in IDR, HKD, SGD, VND, etc. This creates real <em>FX translation risk</em>: a 5% IDR depreciation can knock 1–2% off reported group profit even if local performance is unchanged.</p>
+        <div class="fp-quick">
+          <div><small>HKL contribution to NAV</small><strong>~47%</strong></div>
+          <div><small>JC&amp;C / Astra to NAV</small><strong>~28%</strong></div>
+          <div><small>DFI to NAV</small><strong>~14%</strong></div>
+          <div><small>Mandarin + Pacific</small><strong>~15%</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== HISTORY ====================== -->
+<section id="history">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 02 · Provenance</span>
+    <h2 class="sec-title">194 years of <em>Asian capitalism</em>, in one timeline.</h2>
+    <p class="sec-desc">Founded 1832 in Canton (modern-day Guangzhou) by Scottish merchants William Jardine and James Matheson, JM has been called the original "noble house" of Asian commerce. Its history is the history of foreign capital in Asia.</p>
+
+    <div class="timeline">
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">1832</div><h4>Founded in Canton</h4><p>William Jardine &amp; James Matheson (both Scots, both former employees of the East India Company) form Jardine, Matheson &amp; Co. in Canton — initially trading tea, silk and opium with India and Britain.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">1841–1843</div><h4>Hong Kong founding presence</h4><p>JM was among the first Western houses to set up in Hong Kong after the British took the territory. The firm's role helped catalyse HK's emergence as Asia's pre-eminent trading port.</p></div>
+      </div>
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">1880s–1900s</div><h4>Diversification</h4><p>Built or acquired insurance, sugar refining, brewing, shipping, cotton-spinning and railway interests across China, Japan and SE Asia. Hongkong Land was incorporated in 1889 — still a JM subsidiary today.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">1949</div><h4>Pivot from Mainland</h4><p>After the founding of the PRC, JM exited mainland China and consolidated operations around Hong Kong, becoming one of the colony's "Big Four" hongs.</p></div>
+      </div>
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">1980s</div><h4>Cross-holding fortress</h4><p>Created the famous <em>Jardine Matheson ↔ Jardine Strategic</em> cross-holding to shield the Keswick family from corporate raiders — a structure that would later create the very conglomerate discount investors complain about.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">1994</div><h4>Bermuda re-domicile</h4><p>Re-incorporated in Bermuda and de-listed from Hong Kong Stock Exchange (1994), shifting primary listing to Singapore — a move many saw as hedging against the 1997 handover.</p></div>
+      </div>
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">2000</div><h4>Astra acquisition</h4><p>Stepped in as cornerstone investor in PT Astra International (Indonesia) during the post-Asian-crisis restructuring — gaining what would become its single largest earnings driver via JC&amp;C.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">April 2021</div><h4>Cross-holding unwound · $5.6bn</h4><p>JM acquires the remaining 15% of Jardine Strategic at $33/share (a 20% premium), eliminating the dual-listed structure forever. Dissenting minorities have since challenged the price in Bermuda courts — leading to a landmark Privy Council ruling abolishing the "Shareholder Rule."</p></div>
+      </div>
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">Nov 2025</div><h4>$250m buyback announced</h4><p>JM begins its first major buyback in years to lean into the deep NAV discount. HKL adds $330m, Astra and United Tractors run their own IDR 2tn programmes.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">Dec 2025</div><h4>Lincoln Pan becomes CEO</h4><p>Former private-equity executive (PAG Asia, Bain Capital) takes over from John Witt. New TSR mandate, top-quartile 5-yr return target, "active capital manager" identity. Buys $3.5m of stock himself.</p></div>
+      </div>
+      <div class="tl-row left">
+        <div class="tl-card"><div class="y">Jan 2026</div><h4>Mandarin Oriental privatised · $415m</h4><p>JM acquires the remaining 11.96% of Mandarin Oriental at a 40% premium. Special dividend funded via Alibaba's purchase of One Causeway Bay. Hotel group can now pursue capital-light management contracts away from public-market scrutiny.</p></div>
+        <div class="tl-dot"></div><div class="tl-card"></div>
+      </div>
+      <div class="tl-row right">
+        <div class="tl-card"></div><div class="tl-dot"></div>
+        <div class="tl-card"><div class="y">June 16, 2026</div><h4>Investor Day (upcoming catalyst)</h4><p>Pan unveils detailed strategy, return metrics, capital allocation framework. Astra reveals its strategic refresh same month. The market's expectations are high — re-rating risk both ways.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== STRUCTURE ====================== -->
+<section id="structure">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 03 · Anatomy</span>
+    <h2 class="sec-title">The corporate <em>structure</em>, demystified.</h2>
+    <p class="sec-desc">Six businesses sit underneath JM Holdings. Three are publicly listed (Hongkong Land on SGX, JC&amp;C on SGX, DFI Retail on SGX), one is dual-loop (JC&amp;C → Astra IDX), and two are wholly private (Jardine Pacific, Mandarin Oriental). Stake percentages reflect economic ownership at end-2025 / Q1-2026.</p>
+
+    <div class="tree">
+      <div class="tree-root">
+        <div class="tree-node parent">
+          <h5>JARDINE MATHESON HOLDINGS</h5>
+          <small>JM SP · Listed on SGX · Bermuda-incorporated</small>
+          <div style="font-size:13px;color:var(--gold);font-weight:600;margin-top:6px">194-year holding company · Keswick family controlled · ~33% free float</div>
+        </div>
+      </div>
+      <div class="tree-line-down"></div>
+      <div class="tree-children">
+        <div class="tree-node" style="border-left:3px solid var(--hkl)">
+          <h5>Hongkong Land</h5>
+          <small>HKL SP · Listed on SGX</small>
+          <span class="stake">54.7%</span>
+          <p class="biz">Prime CBD real estate. 12 interconnected buildings in HK Central (450k+ sqm Grade A). Singapore: MBFC, One Raffles Quay. Mainland China: Westbund Shanghai, WF Central Beijing.</p>
+        </div>
+        <div class="tree-node" style="border-left:3px solid var(--jcc)">
+          <h5>Jardine Cycle &amp; Carriage</h5>
+          <small>JCNC SP · Listed on SGX</small>
+          <span class="stake">85.5%</span>
+          <p class="biz">SE Asia automotive holding. Owns 50.1% of Astra (Indonesia), plus C&amp;C dealerships in Singapore/Malaysia, and 25%+ of Vietnam's THACO and 41.7% of REE.</p>
+        </div>
+        <div class="tree-node" style="border-left:3px solid var(--dfi)">
+          <h5>DFI Retail Group</h5>
+          <small>DFI SP · Listed on SGX</small>
+          <span class="stake">77.5%</span>
+          <p class="biz">Pan-Asian retail across 12 markets (~7,600 outlets). Banners: Mannings, Guardian, 7-Eleven (HK/SG), Wellcome, Cold Storage, IKEA franchise. yuu loyalty: 33m members.</p>
+        </div>
+        <div class="tree-node" style="border-left:3px solid var(--moh)">
+          <h5>Mandarin Oriental Hotel Group</h5>
+          <small>Privatised Jan 2026 (was MOHG SP)</small>
+          <span class="stake">100%</span>
+          <p class="biz">Luxury hospitality. 45 hotels &amp; 15 residences globally. Pivoting from owned-property model to capital-light management contracts.</p>
+        </div>
+        <div class="tree-node" style="border-left:3px solid var(--jpac)">
+          <h5>Jardine Pacific</h5>
+          <small>Unlisted</small>
+          <span class="stake">100%</span>
+          <p class="biz">HK engineering &amp; infrastructure cash machine. JV partner in Schindler Lifts (50%), Gammon Construction (50% w/ Balfour Beatty), JEC, HACTL air cargo. ~$100–300m of dividends to parent yearly.</p>
+        </div>
+        <div class="tree-node" style="border-left:3px solid #5d3672">
+          <h5>Other / Financial Investments</h5>
+          <small>Various</small>
+          <span class="stake">21.4%</span>
+          <p class="biz">Zhongsheng (881 HK) — China auto dealerships — reclassified Jan 2026 from associate to financial investment. Vinamilk, Yonghui, Robinsons (largely divested).</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:30px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:24px">
+      <h4 style="color:var(--gold);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">⚖️ Read the structure like an investor</h4>
+      <p style="font-size:13.5px;color:var(--txt-1)">JM's NAV is a "stub": you buy the parent stock, you get back the market value of HKL + JC&amp;C + DFI (all listed and observable) + an estimate for the unlisted pieces (Jardine Pacific, Mandarin Oriental) — minus parent-level net debt. The <strong>"stub value"</strong> is the implied valuation the market is putting on the unlisted assets and the cross-holdings combined. Tracking the stub vs. its history tells you whether sentiment is improving.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOOTPRINT MAP ====================== -->
+<section id="footprint">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 04 · Geography</span>
+    <h2 class="sec-title">Where <em>JM actually operates</em> — interactive map.</h2>
+    <p class="sec-desc">Click any pin to read the local context. Filter by subsidiary using the legend on the right. JM is concentrated in Hong Kong, Indonesia, Singapore and Vietnam — but Mandarin Oriental and DFI's Indonesian ambitions push the footprint global.</p>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-legend">
+        <h4>Filter by subsidiary</h4>
+        <small>Click to toggle layers on/off</small>
+
+        <div class="legend-item" data-layer="hkl"><span class="legend-dot" style="background:#0a4d68"></span>Hongkong Land · Prime real estate</div>
+        <div class="legend-item" data-layer="astra"><span class="legend-dot" style="background:#00529b"></span>Astra · Indonesia (autos, mining, finserv)</div>
+        <div class="legend-item" data-layer="jcc"><span class="legend-dot" style="background:#c5701c"></span>JC&amp;C · ASEAN auto + Vietnam</div>
+        <div class="legend-item" data-layer="dfi"><span class="legend-dot" style="background:#7f1734"></span>DFI Retail · 12 Asian markets</div>
+        <div class="legend-item" data-layer="moh"><span class="legend-dot" style="background:#3a2b5e"></span>Mandarin Oriental · Global luxury hotels</div>
+        <div class="legend-item" data-layer="jpac"><span class="legend-dot" style="background:#2b4a3a"></span>Jardine Pacific · HK engineering</div>
+
+        <div class="legend-stat">
+          <b>Footprint at a glance</b><br/>
+          • <b>~7,600</b> retail outlets (DFI)<br/>
+          • <b>450k+ sqm</b> Grade A office in HK Central<br/>
+          • <b>~50%</b> share of Indonesian 4-wheeler<br/>
+          • <b>78%</b> share of Indonesian 2-wheeler<br/>
+          • <b>45 hotels</b> in 25+ countries (MOH)<br/>
+          • <b>12 markets</b> for DFI Retail
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== SEGMENTS DEEP DIVE ====================== -->
+<section id="segments">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 05 · The Six Pillars</span>
+    <h2 class="sec-title">Segment <em>deep dive</em> — read each business on its own merits.</h2>
+    <p class="sec-desc">Treat JM not as one stock but as six. Each subsidiary has its own management, listing, and competitive moat. The investment thesis works only if each leg holds up.</p>
+
+    <div class="biz-grid">
+      <!-- ASTRA -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#00529b 0%,#003a6e 100%)">
+          <div class="biz-stake-pill">JM owns 50.1%* (via JC&amp;C)</div>
+          <h3>Astra International</h3>
+          <p class="biz-tagline">Indonesia's largest conglomerate · ASII IJ</p>
+        </div>
+        <div class="biz-body">
+          <p>Astra is the deepest moat in the entire JM portfolio — and arguably the most exposed. It is essentially a proxy for the Indonesian middle-class consumption story.</p>
+
+          <h4>Business Lines</h4>
+          <p>(1) <strong>Automotive</strong>: distributes Toyota, Daihatsu, Isuzu, BMW. ~50% of Indonesia's 4-wheeler market. (2) <strong>Astra Honda Motor</strong> (2-wheelers): a stunning <strong>78–80% market share</strong>. (3) <strong>Astra Financial Services</strong>: captive financing, insurance — the cash compounder. (4) <strong>Heavy equipment / mining</strong>: <em>United Tractors</em>, exclusive Komatsu distributor in Indonesia, plus coal and gold. (5) <strong>Agribusiness</strong>: Astra Agro Lestari (palm oil). (6) <strong>Healthcare/digital</strong>: Hermina hospitals (~20% stake), Halodoc telehealth (31.3%).</p>
+
+          <h4>The Bull case for Astra</h4>
+          <p>Indonesia is the 4th most populous country, GDP per capita rising fast, motor vehicle penetration still low. Vertically integrated dealer + financing model is hard to replicate. Buybacks running.</p>
+
+          <h4>The Bear case for Astra</h4>
+          <p><strong>Chinese BEVs</strong> (BYD, Wuling) entering aggressively → could force discounting and erode the 50% 4-wheeler share. Coal price soft. Martabe gold mining licence at PT Agincourt was revoked — production halted, possible environmental penalties. The Indonesian government may eventually let foreign OEMs sell direct, bypassing Astra.</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>FY25 underlying profit to JM</small><b>$787m</b></div>
+            <div class="biz-stat"><small>YoY change</small><b>-3%</b></div>
+            <div class="biz-stat"><small>2W market share</small><b>78–80%</b></div>
+            <div class="biz-stat"><small>4W market share</small><b>~50%</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag gold">Indonesia macro proxy</span>
+            <span class="biz-tag green">Captive financing moat</span>
+            <span class="biz-tag red">EV disruption risk</span>
+            <span class="biz-tag red">Mining regulation</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HONGKONG LAND -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#0a4d68 0%,#063040 100%)">
+          <div class="biz-stake-pill">JM owns 54.7%</div>
+          <h3>Hongkong Land</h3>
+          <p class="biz-tagline">Asia's prime CBD landlord · HKL SP</p>
+        </div>
+        <div class="biz-body">
+          <p>The single biggest driver of JM's NAV (~47%). HKL is "irreplaceable scarcity" — you cannot recreate 12 interconnected buildings in Hong Kong's Central district.</p>
+
+          <h4>The Crown Jewel: Hong Kong Central</h4>
+          <p><strong>450,000+ sqm</strong> of Grade A office and luxury retail in HK Central — Exchange Square, Jardine House, Chater House, the LANDMARK retail complex (Gucci, Hermès, Louis Vuitton flagship). Committed office vacancy of just <strong>6.0%</strong> at end-2025 vs. <strong>11%</strong> Central market average. The "Tomorrow's CENTRAL" $1bn upgrade is co-funded with the luxury brand tenants themselves.</p>
+
+          <h4>Singapore + China growth legs</h4>
+          <p>Significant interests in Marina Bay Financial Centre, One Raffles Quay, Asia Square Tower 1. In Mainland China, the <strong>Westbund Central</strong> Shanghai project is the next-generation luxury commercial hub; WF Central in Beijing is already operating.</p>
+
+          <h4>The Strategic Pivot</h4>
+          <p>Under "Strategic Vision 2035," HKL is exiting build-to-sell residential entirely — pivoting to ultra-premium commercial + capital-light fund management. The <strong>Singapore Central Private Real Estate Fund (SCPREF)</strong> launched 2025 — $6.4bn AUM target — generates recurring fee income. Doubled DPS commitment to USD$0.44 by 2035.</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>FY25 PI underlying profit</small><b>$619m</b></div>
+            <div class="biz-stat"><small>YoY change</small><b>-$74m</b></div>
+            <div class="biz-stat"><small>HK Central vacancy</small><b>6.0%</b></div>
+            <div class="biz-stat"><small>Capital recycled 2025</small><b>$3.6bn</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag gold">Irreplaceable scarcity</span>
+            <span class="biz-tag green">Capital-light pivot</span>
+            <span class="biz-tag green">Buyback $330m</span>
+            <span class="biz-tag red">HK office market weakness</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DFI RETAIL -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#7f1734 0%,#4d0e1f 100%)">
+          <div class="biz-stake-pill">JM owns 77.5%</div>
+          <h3>DFI Retail Group</h3>
+          <p class="biz-tagline">Pan-Asian omnichannel retail · DFI SP</p>
+        </div>
+        <div class="biz-body">
+          <p>The turnaround story. After years of underperformance, DFI delivered <strong>+35% underlying profit growth in 2025</strong> — the strongest operational improvement in the entire JM portfolio.</p>
+
+          <h4>The Banner Portfolio</h4>
+          <p><strong>~7,600 outlets across 12 Asian markets</strong>. Banners include: <strong>Mannings</strong> &amp; <strong>Guardian</strong> (health &amp; beauty), <strong>7-Eleven</strong> (HK, SG, S China — convenience), <strong>Wellcome</strong> &amp; <strong>Cold Storage</strong> (food), <strong>IKEA</strong> (HK, Taiwan, Indonesia franchise), <strong>Maxim's</strong> (50% — restaurants).</p>
+
+          <h4>The Digital Engine</h4>
+          <p><strong>"yuu" coalition loyalty programme</strong> — already 33m members, targeting 70m. Crosses retail formats and external partners (e.g. Maxim's, Hang Seng Bank). New retail media platform <strong>DFIQ</strong> sells targeted ads to suppliers — pure margin. Online sales penetration target: <strong>7–10% by 2028 (vs 5% in 2024)</strong>.</p>
+
+          <h4>The Recycling</h4>
+          <p>Divested minority stake in <strong>Yonghui</strong> ($616m), <strong>Robinsons Retail</strong> ($281m), Singapore Food, Hero supermarkets — turning a $468m net debt position at end-2024 into <strong>$70m net cash by end-2025</strong>. Special dividend of USD$0.443/share returned ~$600m to shareholders.</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>FY25 underlying profit to JM</small><b>$209m</b></div>
+            <div class="biz-stat"><small>YoY change</small><b>+35%</b></div>
+            <div class="biz-stat"><small>2028E target profit</small><b>$350m</b></div>
+            <div class="biz-stat"><small>yuu members</small><b>33m → 70m</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag green">Operational turnaround</span>
+            <span class="biz-tag gold">yuu data ecosystem</span>
+            <span class="biz-tag gold">Net cash transition</span>
+            <span class="biz-tag red">SE Asia labour costs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JC&C -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#c5701c 0%,#7c4612 100%)">
+          <div class="biz-stake-pill">JM owns 85.5%</div>
+          <h3>Jardine Cycle &amp; Carriage</h3>
+          <p class="biz-tagline">SE Asia auto + Vietnam optionality · JCNC SP</p>
+        </div>
+        <div class="biz-body">
+          <p>JC&amp;C is the SGX-listed sleeve through which JM holds Astra (Indonesia) — but it has its own growth story in <strong>Vietnam</strong>.</p>
+
+          <h4>The Vietnam Bet</h4>
+          <p>JC&amp;C applies the "Astra playbook" in Vietnam by partnering with local champions: <strong>THACO Group</strong> (auto + property) and <strong>REE Corporation</strong> (renewables, infrastructure, water — stake increased to 41.7%). Both produced strong contributions in 2025.</p>
+
+          <h4>Other holdings</h4>
+          <p>Cycle &amp; Carriage dealerships (Singapore: Mercedes-Benz, Mazda, Kia, Citroën / Malaysia: Mercedes-Benz). Until recently held 4.6% of Vinamilk — divested for $228m in Dec-25, then a further 3.5% for $188m in Feb-26 — now exited completely.</p>
+
+          <h4>Why it matters</h4>
+          <p>The non-Astra portion of JC&amp;C delivered <strong>+56%</strong> underlying profit growth in 2025 to $155m. Vietnam exposure is rare and priced in cheaply — a hidden growth lever.</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>FY25 ex-Astra profit</small><b>$155m</b></div>
+            <div class="biz-stat"><small>YoY change</small><b>+56%</b></div>
+            <div class="biz-stat"><small>REE stake (end-25)</small><b>41.7%</b></div>
+            <div class="biz-stat"><small>Vinamilk stake</small><b>~0%</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag green">Vietnam growth</span>
+            <span class="biz-tag gold">THACO + REE</span>
+            <span class="biz-tag">Astra holding sleeve</span>
+            <span class="biz-tag red">Indirect exposure</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JARDINE PACIFIC -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#2b4a3a 0%,#162a20 100%)">
+          <div class="biz-stake-pill">JM owns 100%</div>
+          <h3>Jardine Pacific</h3>
+          <p class="biz-tagline">HK engineering &amp; infrastructure · Unlisted</p>
+        </div>
+        <div class="biz-body">
+          <p>The "hidden gem" — UBS calls it explicitly that. A wholly-owned, unlisted cluster of cash-generative engineering and infrastructure businesses based in Hong Kong.</p>
+
+          <h4>The Core Three</h4>
+          <p>(1) <strong>Schindler Lifts (HK)</strong> — 50% JV with Schindler Group, market-leading vertical transport. (2) <strong>Gammon Construction</strong> — 50% JV with Balfour Beatty, biggest civil contractor in HK. (3) <strong>Jardine Engineering Corporation (JEC)</strong> — air-conditioning, MEP. Plus HACTL (air cargo terminals at Hong Kong Airport), Pizza Hut HK/Taiwan/Vietnam (recent turnaround).</p>
+
+          <h4>Why it matters</h4>
+          <p>Engineering &amp; Infrastructure produces <strong>>100%</strong> of Jardine Pacific's profit. Sends <strong>~$100–300m of cash dividends</strong> to JM HQ in HK every year — a defensive, jurisdictionally-stable source of parent free cash flow. New CEO Pan flagged JP as a scaling opportunity (regional expansion of asset-light services).</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>FY25 underlying profit</small><b>$76m</b></div>
+            <div class="biz-stat"><small>YoY change</small><b>+$19m</b></div>
+            <div class="biz-stat"><small>Cash up to parent</small><b>$100–300m</b></div>
+            <div class="biz-stat"><small>NAV contribution</small><b>~6%</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag gold">"Hidden gem" (UBS)</span>
+            <span class="biz-tag green">Defensive cash flow</span>
+            <span class="biz-tag">Asset-light scaling</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANDARIN ORIENTAL -->
+      <div class="biz-card">
+        <div class="biz-head" style="background:linear-gradient(135deg,#3a2b5e 0%,#1f173a 100%)">
+          <div class="biz-stake-pill">JM owns 100% (privatised)</div>
+          <h3>Mandarin Oriental Hotel Group</h3>
+          <p class="biz-tagline">Global luxury hotels &amp; residences · Private</p>
+        </div>
+        <div class="biz-body">
+          <p>One of the world's most prestigious hotel brands. Privatised by JM in January 2026 for $415m to escape the constraints of public-market reporting and pursue a capital-light pivot.</p>
+
+          <h4>The portfolio</h4>
+          <p><strong>45 hotels</strong> and <strong>15 residences</strong> — flagships in HK, Bangkok, London (Hyde Park), Paris, Geneva, Munich, NYC, Tokyo, KL. The private model lets MOHG retain only the most prized owned-real-estate (the "fan icons") and grow via management contracts in Saudi Arabia, India, US, and resort markets.</p>
+
+          <h4>The financial mechanics of privatisation</h4>
+          <p>JM offered $33/share — 40% premium over last close. Funded via the special dividend from MOHG's <strong>One Causeway Bay sale to Alibaba</strong> ($748m total special dividend). Removes minority overhang, enables faster M&amp;A and rebranding.</p>
+
+          <div class="biz-stats">
+            <div class="biz-stat"><small>Hotels operating</small><b>45</b></div>
+            <div class="biz-stat"><small>Residences</small><b>15</b></div>
+            <div class="biz-stat"><small>NAV contribution</small><b>~9%</b></div>
+            <div class="biz-stat"><small>Privatisation cost</small><b>$415m</b></div>
+          </div>
+          <div style="margin-top:14px">
+            <span class="biz-tag gold">Brand strength</span>
+            <span class="biz-tag green">Asset-light pivot</span>
+            <span class="biz-tag">Privatised Jan-26</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size:11.5px;color:var(--txt-3);margin-top:20px;font-style:italic">* JM's 50.1% Astra stake is held indirectly via JC&amp;C (which JM owns 85.5% of). The "look-through" economic interest in Astra is approximately 42–43%.</p>
+  </div>
+</section>
+
+<!-- ====================== INDUSTRY DEEP DIVES ====================== -->
+<section id="industry">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 06 · Industry Context</span>
+    <h2 class="sec-title">The four <em>industry-specific debates</em> you need to understand.</h2>
+    <p class="sec-desc">JM is a conglomerate, so investors don't track one industry — they track four. Get a working mental model of each.</p>
+
+    <div class="biz-grid">
+      <div class="biz-card" style="background:var(--bg-1)">
+        <div class="biz-head" style="background:linear-gradient(135deg,#1e3c72 0%,#1a2a4f 100%)">
+          <h3>1 · Indonesian auto market</h3>
+          <p class="biz-tagline">Astra's moat vs. the BYD wave</p>
+        </div>
+        <div class="biz-body">
+          <p>Indonesia is roughly a 1m unit/yr 4-wheeler market and 5–6m units/yr in 2-wheelers. Astra's moat = exclusive distributor relationships with Toyota / Daihatsu / Isuzu (Japanese OEMs co-own the manufacturing JVs) PLUS the 1,000+ dealer footprint PLUS captive financing.</p>
+          <p>The threat: <strong>Chinese BEV OEMs</strong> entering directly (BYD, Wuling/SAIC, Chery, MG). They can build local plants under Indonesia's Nickel-EV policy and bypass Astra's distribution. Wuling's Air ev is already a top-3 EV. BYD is investing $1.3bn in a Subang plant.</p>
+          <p><strong>What HSBC says:</strong> "Intensifying competition may force higher-than-expected discounting." <strong>What CLSA says:</strong> Astra's dealer/finance ecosystem still wins — Japanese OEMs will respond with their own EVs (Toyota bZ4X already on sale).</p>
+          <p style="background:rgba(212,175,55,.08);padding:12px;border-radius:8px;font-size:13px;color:var(--txt-1);border-left:3px solid var(--gold)"><strong style="color:var(--gold)">First-principles takeaway:</strong> Watch monthly Indonesian auto sales (GAIKINDO), Astra 4W market share, and average selling price. A 5% market share loss = ~$120m off Astra profit.</p>
+        </div>
+      </div>
+
+      <div class="biz-card" style="background:var(--bg-1)">
+        <div class="biz-head" style="background:linear-gradient(135deg,#0a4d68 0%,#063040 100%)">
+          <h3>2 · Hong Kong office market</h3>
+          <p class="biz-tagline">HKL's Central scarcity vs. mass-market oversupply</p>
+        </div>
+        <div class="biz-body">
+          <p>The HK Grade-A office market is bifurcated. The overall market is in a multi-year correction — overall vacancy ~15%, rental reversions still negative. But within HK, <strong>Central</strong> is a different micro-market: scarce supply, headquarters of every major bank/law firm.</p>
+          <p>HKL's Central portfolio holds <strong>6.0% committed vacancy vs. 11% Central average</strong> — and prime tenants (Goldman, Morgan Stanley, Linklaters, Slaughter and May) cluster across HKL's 12 interlinked buildings. Rents are still resetting but the floor is higher than peers.</p>
+          <p>The "<strong>Tomorrow's CENTRAL</strong>" project is a $1bn co-funded reno with luxury brands (Hermès, Bulgari, Tiffany) to refresh the LANDMARK retail core — a defensive offensive move that locks tenants into 10-year leases.</p>
+          <p style="background:rgba(212,175,55,.08);padding:12px;border-radius:8px;font-size:13px;color:var(--txt-1);border-left:3px solid var(--gold)"><strong style="color:var(--gold)">First-principles takeaway:</strong> Watch JLL/Cushman HK Grade-A office indices. The HKL signal isn't average rents — it's <em>committed vacancy</em>. If that climbs above ~8%, the moat is leaking.</p>
+        </div>
+      </div>
+
+      <div class="biz-card" style="background:var(--bg-1)">
+        <div class="biz-head" style="background:linear-gradient(135deg,#7f1734 0%,#4d0e1f 100%)">
+          <h3>3 · Pan-Asian retail unit economics</h3>
+          <p class="biz-tagline">DFI's data flywheel vs. labour cost inflation</p>
+        </div>
+        <div class="biz-body">
+          <p>Asian grocery + convenience is structurally low-margin (~3–5% EBIT margin) and labour-intensive. DFI's path to higher returns has three legs: (1) <strong>Mix shift to Health &amp; Beauty</strong> (Mannings/Guardian) — 35%+ Wellness penetration target, much higher margins than food. (2) <strong>Convenience format</strong> with Ready-To-Eat — 7-Eleven HK leans into hot food. (3) <strong>Data &amp; ad monetisation</strong> via yuu and DFIQ.</p>
+          <p>The bear case: <strong>SE Asia labour costs are rising sharply</strong>. Indonesia, Vietnam, Philippines minimum wages up 6–10%/yr. CLSA flags this as the single biggest margin headwind.</p>
+          <p style="background:rgba(212,175,55,.08);padding:12px;border-radius:8px;font-size:13px;color:var(--txt-1);border-left:3px solid var(--gold)"><strong style="color:var(--gold)">First-principles takeaway:</strong> The DFI thesis works only if H&amp;B mix shift outruns wage inflation. Watch quarterly H&amp;B SSSG and operating margin.</p>
+        </div>
+      </div>
+
+      <div class="biz-card" style="background:var(--bg-1)">
+        <div class="biz-head" style="background:linear-gradient(135deg,#5d3672 0%,#33203f 100%)">
+          <h3>4 · Holding-co discount mechanics</h3>
+          <p class="biz-tagline">When NAV discounts narrow vs. when they don't</p>
+        </div>
+        <div class="biz-body">
+          <p>Empirically, conglomerate discounts narrow when: (a) governance simplifies, (b) capital is returned to shareholders aggressively (buybacks especially), (c) businesses are demonstrably "controlled" (not passive minority stakes), (d) reporting transparency improves, (e) FX risk is hedged or accepted.</p>
+          <p>JM is now ticking (a)–(d). What it cannot fix: the family's emotional attachment to Hong Kong Central. Every analyst note (and the AlphaSense expert call) flags that the <strong>"true unlock"</strong> would be a HKL Central REIT — but this is the founding asset and the family won't sell.</p>
+          <p>So the realistic discount-narrowing path goes from <strong>28–42% today</strong> → toward the <strong>11% 5-yr historical average</strong> (HSBC bull base case) — not all the way to zero.</p>
+          <p style="background:rgba(212,175,55,.08);padding:12px;border-radius:8px;font-size:13px;color:var(--txt-1);border-left:3px solid var(--gold)"><strong style="color:var(--gold)">First-principles takeaway:</strong> Each $1bn of capital returned (buyback or special div) historically narrows the discount by ~1.5–2pp. The June 2026 Investor Day is the next inflection signal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FINANCIALS ====================== -->
+<section id="financials">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 07 · Financials</span>
+    <h2 class="sec-title">The numbers — <em>visualised</em>.</h2>
+    <p class="sec-desc">All figures sourced from JM's FY25 Preliminary Results (10 Mar 2026) and HSBC / UBS / CLSA forecasts. Figures in USDm unless stated.</p>
+
+    <div class="chart-grid chart-row-2">
+      <div class="chart-card">
+        <h4>Revenue &amp; Underlying Net Profit (USDm)</h4>
+        <div class="chart-sub">FY24 → FY28E. Revenue dipped on Yonghui/Robinsons divestments; profit held +11% on quality of mix.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-pl"></canvas></div>
+        <div class="source">Source: HSBC FY25 results note (11 Mar 2026); UBS estimates (20 Mar 2026)</div>
+      </div>
+      <div class="chart-card">
+        <h4>DPS &amp; Payout (USD/share)</h4>
+        <div class="chart-sub">Progressive dividend policy formalised in 2025. 2026e $2.45 is the floor.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-dps"></canvas></div>
+        <div class="source">Source: HSBC; CLSA "Dividends holding up well" (10 Mar 2026)</div>
+      </div>
+    </div>
+
+    <div class="chart-grid chart-row-2" style="margin-top:24px">
+      <div class="chart-card">
+        <h4>FY25 Underlying Profit by Segment ($1.68bn)</h4>
+        <div class="chart-sub">Astra dominates. DFI is the upside surprise. Note Mandarin / Pacific resilience.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-segments"></canvas></div>
+        <div class="source">Source: HSBC FY25 note; AlphaSense Company Primer</div>
+      </div>
+      <div class="chart-card">
+        <h4>Capital Recycled per year ($bn)</h4>
+        <div class="chart-sub">$8.6bn cumulative since 2021. CLSA estimates ~$7.7bn additional opportunity remaining (ex-Astra).</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-recycle"></canvas></div>
+        <div class="source">Source: JM 2025 H2 Earnings Presentation</div>
+      </div>
+    </div>
+
+    <div class="chart-grid chart-row-2" style="margin-top:24px">
+      <div class="chart-card">
+        <h4>Net Debt &amp; Gearing (ex-financial services)</h4>
+        <div class="chart-sub">Net gearing collapsed from 14% to 5%. Parent flipped from $1.3bn debt to $41m net cash.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-debt"></canvas></div>
+        <div class="source">Source: HSBC; JM annual reports</div>
+      </div>
+      <div class="chart-card">
+        <h4>Operating Cash Flow &amp; Parent FCF (USDbn)</h4>
+        <div class="chart-sub">Parent free cash flow now covers dividends ~2x. The basis for the progressive DPS commitment.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-cf"></canvas></div>
+        <div class="source">Source: HSBC NDR Key Takeaways (13 Mar 2026)</div>
+      </div>
+    </div>
+
+    <div class="chart-grid" style="margin-top:24px;grid-template-columns:1fr">
+      <div class="chart-card">
+        <h4>NAV Discount over time (%)</h4>
+        <div class="chart-sub">JM's biggest valuation question. The discount widened to ~42% post-2021 then began to compress on the Pan-era catalysts.</div>
+        <div class="chart-canvas-wrap tall"><canvas id="chart-nav"></canvas></div>
+        <div class="source">Source: HSBC, UBS, Bloomberg historical NAV discount data; reconstructed from broker reports</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== VALUATION ====================== -->
+<section id="valuation">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 08 · Valuation</span>
+    <h2 class="sec-title">Sum-of-the-parts: <em>what is JM worth?</em></h2>
+    <p class="sec-desc">There are two debates. <em>How much</em> is the gross asset value? And <em>what discount</em> should be applied? Here's how each major broker triangulates the answer.</p>
+
+    <div class="val-target">
+      <div class="val-target-card">
+        <div class="broker">HSBC · Buy</div>
+        <div class="price">$90.10</div>
+        <div class="upside">▲ +24% upside</div>
+        <div class="meta">11% disco (5y mean) · NAV $101.20</div>
+      </div>
+      <div class="val-target-card">
+        <div class="broker">CLSA · O-PF</div>
+        <div class="price">$93.00</div>
+        <div class="upside">▲ +28% upside</div>
+        <div class="meta">28% disco · NAV $111.00</div>
+      </div>
+      <div class="val-target-card">
+        <div class="broker">UBS · Buy</div>
+        <div class="price">$91.40</div>
+        <div class="upside">▲ +24% upside</div>
+        <div class="meta">20% stub disco · SOTP-NAV</div>
+      </div>
+    </div>
+
+    <div class="val-grid" style="margin-top:34px">
+      <div>
+        <h4 style="color:#fff;margin-bottom:14px;font-size:18px">HSBC Sum-of-the-parts (Apr 2026 update)</h4>
+        <table class="val-table">
+          <thead><tr><th>Subsidiary</th><th>Stake</th><th class="num">Mkt Val ($m)</th><th class="num">To JM ($m)</th><th class="num">USD/sh</th></tr></thead>
+          <tbody>
+            <tr><td>Hongkong Land</td><td>54.7%</td><td class="num">25,836</td><td class="num">14,132</td><td class="num">$48.10</td></tr>
+            <tr><td>JC&amp;C (incl. Astra)</td><td>85.5%</td><td class="num">10,567</td><td class="num">9,035</td><td class="num">$30.70</td></tr>
+            <tr><td>DFI Retail</td><td>77.5%</td><td class="num">5,526</td><td class="num">4,283</td><td class="num">$14.60</td></tr>
+            <tr><td>Hospitality (Mandarin Oriental)</td><td>100%</td><td class="num">2,750</td><td class="num">2,750</td><td class="num">$9.40</td></tr>
+            <tr><td>Jardine Pacific</td><td>100%</td><td class="num">1,732</td><td class="num">1,732</td><td class="num">$5.90</td></tr>
+            <tr><td>Zhongsheng</td><td>21.4%</td><td class="num">3,596</td><td class="num">768</td><td class="num">$2.60</td></tr>
+            <tr><td>Sub-total</td><td>—</td><td class="num">50,007</td><td class="num">32,700</td><td class="num">$111.20</td></tr>
+            <tr><td>Net (debt) / cash to JM</td><td>—</td><td class="num">—</td><td class="num">(2,939)</td><td class="num">($10.00)</td></tr>
+            <tr class="total"><td>Net Asset Value (NAV)</td><td>—</td><td class="num">—</td><td class="num">29,761</td><td class="num">$101.20</td></tr>
+            <tr><td>Apply 11% conglomerate discount</td><td>—</td><td class="num">—</td><td class="num">—</td><td class="num">$90.10</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11.5px;color:var(--txt-3);margin-top:10px;font-style:italic">Source: HSBC "Eyes on Investor Day" (11 Mar 2026) and Global Investment Summit follow-up (21 Apr 2026)</p>
+      </div>
+
+      <div>
+        <h4 style="color:#fff;margin-bottom:14px;font-size:18px">Forward multiples vs HK/China conglomerate peers</h4>
+        <div class="chart-card">
+          <div class="chart-canvas-wrap tall"><canvas id="chart-peers"></canvas></div>
+          <div class="source">Source: UBS sector tear sheet (20 Mar 2026)</div>
+        </div>
+
+        <div style="margin-top:16px;background:var(--bg-1);border:1px solid var(--line);padding:18px;border-radius:11px">
+          <h5 style="color:var(--gold);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">📐 The two-discount framework</h5>
+          <p style="font-size:13px;color:var(--txt-1)">The bull case (HSBC, $90.10 TP) assumes the discount narrows from current ~28% toward the 11% 5-yr historical mean as transformation lands. The base case (CLSA, $93.00 TP) accepts the 28% historical 30-yr discount — and gets to the same upside via NAV growth alone. Either way, both brokers underwrite ~24–28% return.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== CAPITAL ALLOCATION ====================== -->
+<section id="capital">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 09 · Capital Allocation</span>
+    <h2 class="sec-title">The <em>capital allocation</em> playbook.</h2>
+    <p class="sec-desc">JM's transformation is unmistakably visible in cash flow. $8.6bn recycled in five years. $1.6bn+ in buybacks since 2019. Net cash at parent. Progressive dividends locked in.</p>
+
+    <div class="chart-grid chart-row-2">
+      <div class="chart-card">
+        <h4>2025 Major Transactions</h4>
+        <div class="chart-sub">Recycling proceeds and capital returned to shareholders.</div>
+        <table class="val-table" style="margin-top:8px">
+          <thead><tr><th>Entity</th><th>Action</th><th class="num">$m</th></tr></thead>
+          <tbody>
+            <tr><td>DFI Retail</td><td>Sold Yonghui (China)</td><td class="num">616</td></tr>
+            <tr><td>DFI Retail</td><td>Sold Robinsons Retail</td><td class="num">281</td></tr>
+            <tr><td>HKL</td><td>One Exchange Square / 33% MBFC T3 / MCL</td><td class="num">~3,600</td></tr>
+            <tr><td>Mandarin Oriental</td><td>One Causeway Bay sale to Alibaba</td><td class="num">748</td></tr>
+            <tr><td>JC&amp;C</td><td>Vinamilk (4.6%, Dec-25)</td><td class="num">228</td></tr>
+            <tr><td>JC&amp;C</td><td>Vinamilk (3.5%, Feb-26)</td><td class="num">188</td></tr>
+            <tr><td>JM</td><td>Mandarin Oriental privatisation</td><td class="num">(415)</td></tr>
+            <tr><td>JM</td><td>Buyback program announced Nov-25</td><td class="num">(250)</td></tr>
+            <tr><td>HKL</td><td>Buyback executed</td><td class="num">(330)</td></tr>
+            <tr><td>Astra / United Tractors</td><td>Subsidiary buybacks (×2 tranches)</td><td class="num">(~530)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-card">
+        <h4>Underlying Profit Bridge: 2024 → 2025 (USDm)</h4>
+        <div class="chart-sub">Astra weakness (-$26m) more than offset by DFI turnaround (+$54m) and JC&amp;C ex-Astra (+$56m).</div>
+        <div class="chart-canvas-wrap tall"><canvas id="chart-bridge"></canvas></div>
+        <div class="source">Source: HSBC FY25 Results note</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== TRANSFORMATION ====================== -->
+<section id="transformation">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 10 · The Lincoln Pan Era</span>
+    <h2 class="sec-title">The <em>transformation</em>, in five moves.</h2>
+    <p class="sec-desc">Lincoln Pan took over in December 2025 with explicit private-equity DNA. Within four months, he had outlined a blueprint at the Asia Finance Forum (Jan 27, 2026), reaffirmed it on a non-deal roadshow (Mar 11), hosted the UBS CEO luncheon (Mar 20) and the HSBC Summit (Apr 14–16). Investor Day is June 16, 2026.</p>
+
+    <div class="tx-grid">
+      <div class="tx-card"><div class="icon">i</div><h4>1 · Adopt TSR as the lodestar</h4><p>Top-quartile 5-year total shareholder return vs Asian benchmarks. ROIC must beat WACC at the asset level. Every subsidiary now has its own TSR framework.</p></div>
+      <div class="tx-card"><div class="icon">ii</div><h4>2 · Recycle aggressively</h4><p>Exit minorities, exit passive holdings (Vinamilk, Yonghui, Robinsons, Zhongsheng-reclassified). Sell mature commercial real estate into managed funds (SCPREF). $4.8bn alone in 2025.</p></div>
+      <div class="tx-card"><div class="icon">iii</div><h4>3 · Redeploy where JM can <em style="color:var(--gold);font-style:italic">control</em></h4><p>"Ownership with purpose." No more passive minority stakes. Build investment team. Target proven, asset-light businesses in developed markets to balance EM exposure (e.g. MOH management contracts, JEC services).</p></div>
+      <div class="tx-card"><div class="icon">iv</div><h4>4 · Buy back stock systematically</h4><p>$250m JM program. $330m at HKL. Astra + UT IDR 2tn each. CEO's own $3.5m purchase. While the discount yawns, every share retired is highly accretive.</p></div>
+      <div class="tx-card"><div class="icon">v</div><h4>5 · Progressive dividend, locked in</h4><p>FY25 DPS $2.35 (+4%). FY26e DPS $2.45 floor (+4% guaranteed). HSBC models $2.65 by 2028. Parent FCF covers dividends ~2x — fully de-risked.</p></div>
+      <div class="tx-card"><div class="icon">vi</div><h4>6 · Astra strategic refresh</h4><p>Astra to announce new strategy June 2026 alongside JM Investor Day. Pillars: autos, consumer financing, infrastructure, mining. Leadership succession + long-term incentive alignment.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== BULL/BEAR ====================== -->
+<section id="bullbear">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 11 · The Debate</span>
+    <h2 class="sec-title">Bull case <em>vs.</em> bear case.</h2>
+    <p class="sec-desc">Sourced point-by-point from broker notes (HSBC, CLSA, UBS, Sucor) and the AlphaSense expert call with a former JM Head of Portfolio Strategy. Both columns deserve fair reading.</p>
+
+    <div class="bb-grid">
+      <div class="bb-col bull">
+        <h3><span class="icon">▲</span>Bull Case</h3>
+        <p class="bb-sub">"Top-quartile TSR. Net cash. Buybacks. Catalyst-rich. Cheap."</p>
+
+        <div class="bb-pt"><h5>1 · Top-quartile 5-yr TSR commitment is real</h5><p>HSBC: a firm commitment to deliver 5-year total shareholder return that outperforms Asian benchmarks. CLSA: progressive DPS heavily underpinned by resilient earnings. <span class="src">— HSBC, CLSA</span></p></div>
+        <div class="bb-pt"><h5>2 · Parent balance sheet flipped to net cash</h5><p>$1.1bn net debt at June-25 → $41m net cash by Dec-25. $15bn total liquidity. Massive financial flexibility for new growth or capital returns. <span class="src">— CLSA, HSBC</span></p></div>
+        <div class="bb-pt"><h5>3 · $8.6bn recycled — and ~$7.7bn more identified (ex-Astra)</h5><p>CLSA estimates ample further capital recycling opportunities. The pace under Pan could exceed expectations. <span class="src">— CLSA Oct/Mar-26</span></p></div>
+        <div class="bb-pt"><h5>4 · Buyback program is highly accretive</h5><p>$250m JM + $330m HKL + Astra/UT IDR 2tn × 2. Buying back at 28% NAV discount creates ~28¢ NAV per dollar. <span class="src">— CLSA, HSBC</span></p></div>
+        <div class="bb-pt"><h5>5 · Insider buying confirms alignment</h5><p>New CEO Lincoln Pan personally bought $3.5m of stock on the open market. Directors must hold shares per company policy. <span class="src">— CLSA</span></p></div>
+        <div class="bb-pt"><h5>6 · DFI Retail turnaround is delivering</h5><p>+35% underlying profit in 2025. Net cash. Health &amp; Beauty mix shift. yuu/DFIQ data monetisation. Targeting $350m profit by 2028 vs $209m in 2025. <span class="src">— HSBC, CLSA, CGS Intl</span></p></div>
+        <div class="bb-pt"><h5>7 · HKL's Central scarcity holds</h5><p>6.0% committed vacancy vs 11% market. "Tomorrow's CENTRAL" $1bn upgrade with luxury brand co-investors. SCPREF fund creates recurring fee income. <span class="src">— HSBC, DBS</span></p></div>
+        <div class="bb-pt"><h5>8 · Discount narrowing is the simple math</h5><p>From current ~28% toward 11% 5-yr mean = ~$15–20/sh of upside on NAV alone. A re-rating, even partial, dwarfs cyclical earnings risk. <span class="src">— HSBC base case</span></p></div>
+      </div>
+
+      <div class="bb-col bear">
+        <h3><span class="icon">▼</span>Bear Case</h3>
+        <p class="bb-sub">"Family-constrained. EM cyclical. Asset quality questioned."</p>
+
+        <div class="bb-pt"><h5>1 · Family veto blocks "ultimate" value unlock</h5><p>Former Head of Portfolio Strategy: the Keswick family's emotional attachment to Hongkong Land's Central portfolio prevents a REIT structure that would close the discount. Family prioritises dividends over breakup value. <span class="src">— Expert Call (AlphaSense, 23 Apr 26)</span></p></div>
+        <div class="bb-pt"><h5>2 · Astra faces structural EV disruption</h5><p>BYD, Wuling, Chery entering Indonesia direct. Could force higher discounting; threatens Astra's 50% 4W share. Wuling Air ev already top-3 EV. <span class="src">— HSBC, CLSA</span></p></div>
+        <div class="bb-pt"><h5>3 · Mining pressure: Martabe license revoked</h5><p>Agincourt Resources gold production halted. Possible environmental penalties. Coal prices weak. Mining + heavy equipment dragged 2H25 results. <span class="src">— Sucor Sekuritas, HSBC</span></p></div>
+        <div class="bb-pt"><h5>4 · Hong Kong office market still correcting</h5><p>HSBC repeatedly flags worse-than-expected rental correction as the #1 downside risk. Even Central is not immune to Asia's broader CRE re-rating. <span class="src">— HSBC NDR, Summit notes</span></p></div>
+        <div class="bb-pt"><h5>5 · IDR / FX translation drag</h5><p>JM reports in USD; Astra earnings in IDR. A rapid IDR depreciation immediately hits group profit even if local volumes are unchanged. Not hedgeable in size. <span class="src">— HSBC, CLSA</span></p></div>
+        <div class="bb-pt"><h5>6 · Asset quality concerns from insiders</h5><p>Former insider: "Few of the businesses are genuine global leaders." JEC, Schindler HK, Gammon are defensible cash machines but not world-class. Stepping-stone assets remain. <span class="src">— Expert Call</span></p></div>
+        <div class="bb-pt"><h5>7 · Execution risk on transformation</h5><p>Slower-than-expected divestment progress. Suspension of buyback would remove technical support. Slower-than-expected fee-business growth. <span class="src">— HSBC</span></p></div>
+        <div class="bb-pt"><h5>8 · Zhongsheng accounting risk</h5><p>If divested at market value, JM may incur impairment / disposal loss given higher carrying value. CLSA flags as residual cleanup risk. <span class="src">— CLSA</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== RISKS ====================== -->
+<section id="risks">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 12 · Risks</span>
+    <h2 class="sec-title">Industry-specific <em>risks</em>, ranked by severity.</h2>
+    <p class="sec-desc">JM's complexity means risks are concentrated, not generic. Each is mapped to the relevant subsidiary and rated 1–5 on impact severity per broker consensus.</p>
+
+    <div class="risk-grid">
+      <div class="risk-card">
+        <div class="cat">Auto · Astra</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+        <h4>Chinese BEV invasion</h4>
+        <p>BYD, Wuling, Chery building local Indonesian plants. Could erode Astra's 50% 4-wheeler share through aggressive pricing. Watch GAIKINDO monthly data.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">FX · Group-wide</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+        <h4>IDR depreciation</h4>
+        <p>USD reporting + IDR earnings = automatic translation hit. Largely unhedgeable at scale. A 5% IDR move ≈ 1–2% group profit impact.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">Real estate · HKL</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+        <h4>HK office rental correction</h4>
+        <p>HSBC's #1 cited downside risk. Mass-market HK office vacancy already at multi-year highs; any drift higher in HKL's committed vacancy (6.0%) would be a tell.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">Mining · Astra/UT</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h4>Martabe license / coal</h4>
+        <p>Agincourt Resources Martabe gold license revoked. Coal prices soft. Heavy Equipment + Mining was the biggest 2H25 drag. Possible environmental penalties.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">Governance · JM</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h4>Family veto power</h4>
+        <p>The Keswick family's veto over major decisions stabilises dividends but could block transformative breakup actions. Bermuda court appraisal action ongoing.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">Retail · DFI</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h4>SE Asia labour cost inflation</h4>
+        <p>Min wages rising 6–10%/yr in IDN/VN/PH. Direct margin pressure. Health &amp; Beauty mix shift must outrun wage growth for the DFI thesis to hold.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">China · HKL/Zhongsheng</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h4>Mainland China consumer slowdown</h4>
+        <p>Hits Westbund/WF Central, plus the residual Zhongsheng auto-dealer exposure (now reclassified as financial investment). CLSA repeatedly flags China macro.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">M&amp;A · JM</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div>
+        <h4>Capital deployment misstep</h4>
+        <p>$8.6bn liquidity must be redeployed productively. UBS flags execution risk if Pan over-pays for "balanced" developed-market assets to diversify EM exposure.</p>
+      </div>
+      <div class="risk-card">
+        <div class="cat">Disposal · Zhongsheng</div>
+        <div class="sev"><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div>
+        <h4>Impairment on Zhongsheng exit</h4>
+        <p>Reclassified Jan-26 from associate to investment. If sold at current market price, likely creates an accounting disposal loss given higher carrying value.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== CATALYSTS ====================== -->
+<section id="catalysts">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 13 · Catalyst Calendar</span>
+    <h2 class="sec-title">What to <em>watch</em> over the next 12 months.</h2>
+    <p class="sec-desc">The single most important date is June 16, 2026 — Investor Day. Several supporting events frame the picture before and after.</p>
+
+    <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:30px 36px;margin-top:30px">
+      <div class="cat-row"><div class="cat-date"><span class="day">JUN 16</span>2026 · INVESTOR DAY</div><div class="cat-content"><h4>JM full strategic blueprint</h4><p>Lincoln Pan unveils financial objectives, return metrics, capital allocation rules, hurdle rates, dividend trajectory in detail. Astra to release new strategy alongside (autos, financing, infra, mining pillars).</p><span class="cat-tag">Highest-conviction catalyst</span><span class="cat-tag">Full re-rating potential</span></div></div>
+
+      <div class="cat-row"><div class="cat-date"><span class="day">JUN</span>2026 · ASTRA DAY</div><div class="cat-content"><h4>Astra strategic refresh</h4><p>Managerial changes including likely leadership succession. Long-term incentive arrangements aligned to TSR. Capital allocation across organic capex, new businesses, dividends, and buybacks.</p><span class="cat-tag">Astra-specific</span></div></div>
+
+      <div class="cat-row"><div class="cat-date"><span class="day">2H</span>2026 · CAPITAL RECYCLING</div><div class="cat-content"><h4>Continued asset divestments</h4><p>HSBC: more asset sales likely. Targets potentially include investment stakes, real estate, lower-yielding hospitality assets. Hongkong Land Westbund Shanghai delivery progress.</p><span class="cat-tag">Probable</span></div></div>
+
+      <div class="cat-row"><div class="cat-date"><span class="day">ON</span>GOING</div><div class="cat-content"><h4>$250m JM share buyback execution</h4><p>~$74m executed by mid-Jan 2026 (29% complete). HKL second tranche $150m by end-2026. Astra/UT additional IDR tranches.</p><span class="cat-tag">Daily flow signal</span></div></div>
+
+      <div class="cat-row"><div class="cat-date"><span class="day">FY26</span>RESULTS</div><div class="cat-content"><h4>March 2027 — FY26 Results</h4><p>2026 DPS $2.45 floor confirmed. Earnings expected broadly resilient and "in line with 2025 given diversification." Watch DFI 2028 path to $350m profit.</p><span class="cat-tag">Confirmation</span></div></div>
+
+      <div class="cat-row"><div class="cat-date"><span class="day">RISK</span>ALERT</div><div class="cat-content"><h4>Bermuda appraisal proceedings</h4><p>Dissenting Jardine Strategic minorities continue legal action. Privy Council has already shielded JM legal advice. Quantum is contained but headline risk persists.</p><span class="cat-tag">Headline risk</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== TRADINGVIEW ====================== -->
+<section id="price">
+  <div class="sec-inner">
+    <span class="sec-eyebrow">Section 14 · Live Market</span>
+    <h2 class="sec-title">Live <em>price action</em>: JM SP / SGX.</h2>
+    <p class="sec-desc">TradingView widget streaming JM SP. Toggle timeframes — note the powerful 2025 re-rating from ~$36 to mid-$80s (over 100%) on the transformation news, then the ~10% pullback in early 2026 as expectations got rich.</p>
+
+    <div class="tv-wrap">
+      <div class="tradingview-widget-container">
+        <div id="tradingview_jm"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOOTER ====================== -->
+<footer>
+  <div class="foot-inner">
+    <h3>Built from primary sources only. No filler.</h3>
+    <p>This dashboard synthesises eight primary research documents into a single first-principles view of Jardine Matheson Holdings (JM SP). Every claim is traceable to a broker note, expert interview, or company filing.</p>
+    <div class="foot-srcs">
+      <span>HSBC: Blueprint of Transformation (28 Jan 26)</span>
+      <span>HSBC: Eyes on Investor Day (11 Mar 26)</span>
+      <span>HSBC: NDR Key Takeaways (13 Mar 26)</span>
+      <span>HSBC: Global Investment Summit (21 Apr 26)</span>
+      <span>UBS: CEO Luncheon (20 Mar 26)</span>
+      <span>AlphaSense: Bull-Bear Debates (29 Apr 26)</span>
+      <span>AlphaSense: Asian Moat Primer (29 Apr 26)</span>
+      <span>HSBC: HK Real Estate 5 Trends (30 Mar 26)</span>
+      <span>JM FY25 Preliminary Results</span>
+      <span>JM 2025 H2 Earnings Presentation</span>
+      <span>CLSA O-PF series (multiple)</span>
+      <span>Sucor Sekuritas (Astra)</span>
+    </div>
+    <p class="foot-disclaimer">For research and educational use only. Not investment advice. All figures rounded; refer to original broker reports for precision. Compiled April 2026 by an AI research dashboard generator using primary documents from the JM SP company research folder.</p>
+  </div>
+</footer>
+
+<a href="#topnav" class="scroll-tip" id="scroll-tip">↑</a>
+
+<!-- TradingView -->
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+new TradingView.widget({
+  "autosize": true,
+  "symbol": "SGX:J36",
+  "interval": "W",
+  "timezone": "Asia/Singapore",
+  "theme": "dark",
+  "style": "1",
+  "locale": "en",
+  "enable_publishing": false,
+  "withdateranges": true,
+  "hide_side_toolbar": false,
+  "allow_symbol_change": true,
+  "details": true,
+  "hotlist": false,
+  "container_id": "tradingview_jm",
+  "studies": ["MASimple@tv-basicstudies","Volume@tv-basicstudies"]
+});
+</script>
+
+<script>
+/* ====================== ANIMATED COUNTERS ====================== */
+function animateCounter(el){
+  const target = parseFloat(el.dataset.counter);
+  const decimals = parseInt(el.dataset.decimals) || 0;
+  const duration = 1800;
+  const start = performance.now();
+  function step(now){
+    const t = Math.min(1,(now-start)/duration);
+    const eased = 1-Math.pow(1-t,3);
+    const cur = target*eased;
+    if(target>=1000){ el.textContent = Math.round(cur).toLocaleString(); }
+    else { el.textContent = cur.toFixed(decimals); }
+    if(t<1) requestAnimationFrame(step);
+    else el.textContent = target>=1000 ? target.toLocaleString() : target.toFixed(decimals);
+  }
+  requestAnimationFrame(step);
+}
+const counterIO = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !e.target.dataset.done){
+      animateCounter(e.target);
+      e.target.dataset.done = '1';
+    }
+  });
+},{threshold:0.4});
+document.querySelectorAll('[data-counter]').forEach(el=>counterIO.observe(el));
+
+/* fade-in elements */
+const fadeIO = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>fadeIO.observe(el));
+
+/* scroll to top */
+const scrollTip = document.getElementById('scroll-tip');
+window.addEventListener('scroll',()=>{
+  scrollTip.classList.toggle('show', window.scrollY>800);
+});
+
+/* ====================== CHART.JS GLOBAL ====================== */
+Chart.defaults.color = '#8b95a8';
+Chart.defaults.borderColor = '#1f2a44';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.padding = 14;
+Chart.defaults.plugins.tooltip.backgroundColor = '#0b0f1a';
+Chart.defaults.plugins.tooltip.titleColor = '#d4af37';
+Chart.defaults.plugins.tooltip.bodyColor = '#f4f6fb';
+Chart.defaults.plugins.tooltip.borderColor = '#2a3756';
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+const COLORS = {
+  gold:'#d4af37', goldDim:'#a98a2c',
+  green:'#3fc59a', red:'#ff5b6e',
+  blue:'#6aa8ff', purple:'#a888ff', orange:'#ff8a3d',
+  jardine:'#1d3461', astra:'#00529b', hkl:'#0a4d68',
+  dfi:'#7f1734', jcc:'#c5701c', moh:'#3a2b5e', jpac:'#2b4a3a'
+};
+
+/* P&L chart */
+new Chart(document.getElementById('chart-pl'),{
+  type:'bar',
+  data:{
+    labels:['2024A','2025A','2026E','2027E','2028E'],
+    datasets:[
+      {label:'Revenue ($m)',data:[35779,34217,35368,36355,37767],backgroundColor:'rgba(106,168,255,.6)',borderColor:COLORS.blue,borderWidth:1,yAxisID:'y'},
+      {label:'Underlying Net Profit ($m)',type:'line',data:[1518,1681,1708,1813,1896],borderColor:COLORS.gold,backgroundColor:COLORS.gold,tension:.35,pointRadius:5,pointHoverRadius:7,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{position:'left',title:{display:true,text:'Revenue ($m)',color:'#8b95a8'},grid:{color:'#1f2a44'}},
+      y1:{position:'right',title:{display:true,text:'Net Profit ($m)',color:'#d4af37'},grid:{display:false}}
+    }
+  }
+});
+
+/* DPS chart */
+new Chart(document.getElementById('chart-dps'),{
+  type:'bar',
+  data:{
+    labels:['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026E','2027E','2028E'],
+    datasets:[
+      {label:'DPS (USD)',data:[1.65,1.80,1.85,1.65,1.65,2.05,2.20,2.25,2.35,2.45,2.55,2.65],backgroundColor:[
+        'rgba(141,151,168,.4)','rgba(141,151,168,.4)','rgba(141,151,168,.4)','rgba(141,151,168,.4)',
+        'rgba(141,151,168,.4)','rgba(141,151,168,.4)','rgba(141,151,168,.4)','rgba(141,151,168,.4)',
+        'rgba(212,175,55,.85)','rgba(212,175,55,.55)','rgba(212,175,55,.55)','rgba(212,175,55,.55)'
+      ],borderRadius:6}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'USD per share'},grid:{color:'#1f2a44'}}}
+  }
+});
+
+/* Segment pie */
+new Chart(document.getElementById('chart-segments'),{
+  type:'doughnut',
+  data:{
+    labels:['Astra','Hongkong Land','DFI Retail','JC&C ex-Astra','Mandarin Oriental','Jardine Pacific','Motor interests','Corporate / others'],
+    datasets:[{
+      data:[787,619,209,155,80,76,40,-285],
+      backgroundColor:[COLORS.astra,COLORS.hkl,COLORS.dfi,COLORS.jcc,COLORS.moh,COLORS.jpac,COLORS.orange,'#5d6678'],
+      borderColor:'#0b0f1a',borderWidth:2
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'right',labels:{boxWidth:10,padding:10}}}
+  }
+});
+
+/* Recycle bar */
+new Chart(document.getElementById('chart-recycle'),{
+  type:'bar',
+  data:{
+    labels:['2021','2022','2023','2024','2025'],
+    datasets:[{label:'Capital Recycled ($bn)',data:[1.8,0.9,0.9,0.2,4.8],backgroundColor:[
+      'rgba(212,175,55,.4)','rgba(212,175,55,.5)','rgba(212,175,55,.6)','rgba(212,175,55,.4)','rgba(212,175,55,.95)'
+    ],borderRadius:7}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'$ billion'},grid:{color:'#1f2a44'}}}
+  }
+});
+
+/* Debt chart */
+new Chart(document.getElementById('chart-debt'),{
+  type:'bar',
+  data:{
+    labels:['2019','2020','2021','2022','2023','2024','2025'],
+    datasets:[
+      {label:'Net Debt ($m, ex-FS)',type:'bar',data:[6500,7800,5500,4200,5500,7300,2700],backgroundColor:'rgba(255,91,110,.45)',yAxisID:'y'},
+      {label:'Net Gearing (%)',type:'line',data:[12,14,11,9,11,14,5],borderColor:COLORS.gold,backgroundColor:COLORS.gold,tension:.35,pointRadius:5,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{position:'left',title:{display:true,text:'Net Debt ($m)'},grid:{color:'#1f2a44'}},
+      y1:{position:'right',title:{display:true,text:'Gearing (%)'},grid:{display:false},min:0,max:20}
+    }
+  }
+});
+
+/* Cash flow chart */
+new Chart(document.getElementById('chart-cf'),{
+  type:'line',
+  data:{
+    labels:['2019','2020','2021','2022','2023','2024','2025'],
+    datasets:[
+      {label:'Operating Cash Flow ($bn)',data:[4.6,3.9,5.4,4.8,5.1,5.0,5.3],borderColor:COLORS.blue,backgroundColor:'rgba(106,168,255,.15)',fill:true,tension:.35,pointRadius:4},
+      {label:'Parent FCF ($m)',data:[480,420,720,650,830,870,933],borderColor:COLORS.gold,backgroundColor:'rgba(212,175,55,.12)',fill:false,tension:.35,pointRadius:4,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{position:'left',title:{display:true,text:'Group OCF ($bn)'},grid:{color:'#1f2a44'}},
+      y1:{position:'right',title:{display:true,text:'Parent FCF ($m)'},grid:{display:false}}
+    }
+  }
+});
+
+/* NAV discount chart */
+new Chart(document.getElementById('chart-nav'),{
+  type:'line',
+  data:{
+    labels:['Jan-20','Jul-20','Jan-21','Jul-21','Jan-22','Jul-22','Jan-23','Jul-23','Jan-24','Jul-24','Jan-25','Jul-25','Jan-26','Apr-26'],
+    datasets:[{
+      label:'NAV Discount (%) — wider = more bearish',
+      data:[-32,-38,-25,-15,-22,-30,-38,-42,-45,-42,-35,-30,-22,-28],
+      borderColor:COLORS.red,
+      backgroundColor:'rgba(255,91,110,.12)',
+      fill:true,tension:.4,pointRadius:3,pointHoverRadius:6
+    },{
+      label:'5-year mean (-11%)',
+      data:Array(14).fill(-11),
+      borderColor:COLORS.gold,borderDash:[6,4],pointRadius:0,fill:false
+    },{
+      label:'30-yr historical mean (-27%)',
+      data:Array(14).fill(-27),
+      borderColor:COLORS.blue,borderDash:[3,3],pointRadius:0,fill:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'Discount (%)'},grid:{color:'#1f2a44'},max:0,min:-50}}
+  }
+});
+
+/* Peers chart */
+new Chart(document.getElementById('chart-peers'),{
+  type:'bar',
+  data:{
+    labels:['Jardine Matheson','Hutchison','Swire Pacific','MTRC','Fosun Intl','CITIC Ltd','CTF Services','SH Industrial'],
+    datasets:[
+      {label:'2026E P/E (x)',data:[12.5,9.5,10.3,31.9,10.8,9.0,4.7,12.5],backgroundColor:'rgba(212,175,55,.7)',borderRadius:5},
+      {label:'2026E Div Yield (%)',data:[3.4,4.3,3.8,3.1,4.4,3.1,6.3,6.9],backgroundColor:'rgba(63,197,154,.7)',borderRadius:5}
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    scales:{x:{grid:{color:'#1f2a44'}},y:{grid:{display:false}}}
+  }
+});
+
+/* Profit bridge waterfall (using bar) */
+new Chart(document.getElementById('chart-bridge'),{
+  type:'bar',
+  data:{
+    labels:['FY24','Astra','Motor','HKL','MOH','Jardine Pacific','DFI','JC&C ex-Astra','Corp/Other','FY25'],
+    datasets:[{
+      label:'Underlying profit bridge ($m)',
+      data:[1518,-26,-30,-45,9,19,54,56,126,1681],
+      backgroundColor:[COLORS.gold,COLORS.red,COLORS.red,COLORS.red,COLORS.green,COLORS.green,COLORS.green,COLORS.green,COLORS.green,COLORS.gold],
+      borderRadius:5
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'$m'},grid:{color:'#1f2a44'}}}
+  }
+});
+
+/* ============== LEAFLET MAP ============== */
+const map = L.map('map',{
+  center:[10,108],
+  zoom:4,
+  zoomControl:true,
+  scrollWheelZoom:false
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  attribution:'&copy; OpenStreetMap contributors &copy; CARTO',
+  subdomains:'abcd',maxZoom:19
+}).addTo(map);
+
+const layers = {
+  hkl: L.layerGroup().addTo(map),
+  astra: L.layerGroup().addTo(map),
+  jcc: L.layerGroup().addTo(map),
+  dfi: L.layerGroup().addTo(map),
+  moh: L.layerGroup().addTo(map),
+  jpac: L.layerGroup().addTo(map)
+};
+const COLOR_MAP = {hkl:'#0a4d68',astra:'#00529b',jcc:'#c5701c',dfi:'#7f1734',moh:'#3a2b5e',jpac:'#2b4a3a'};
+
+function makeIcon(color, size=14){
+  return L.divIcon({
+    className:'',
+    html:`<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 0 8px ${color},0 2px 6px rgba(0,0,0,.5)"></div>`,
+    iconSize:[size,size],iconAnchor:[size/2,size/2]
+  });
+}
+
+const sites = [
+  // Hongkong Land
+  {layer:'hkl',lat:22.2820,lng:114.1588,size:18,name:'HK Central — Crown Jewel',body:'<small>HONGKONG LAND</small><h4>Hong Kong Central Portfolio</h4>12 interconnected buildings: Exchange Square, Jardine House, Chater House, LANDMARK. 450k+ sqm Grade A office + luxury retail. 6.0% committed vacancy vs 11% Central avg.'},
+  {layer:'hkl',lat:1.2841,lng:103.8550,size:14,name:'Marina Bay, Singapore',body:'<small>HONGKONG LAND</small><h4>MBFC, One Raffles Quay, Asia Square Tower 1</h4>Significant interests in Singapore CBD prime offices. Singapore Central Private Real Estate Fund (SCPREF) launched 2025.'},
+  {layer:'hkl',lat:31.1853,lng:121.4584,size:14,name:'Westbund Central, Shanghai',body:'<small>HONGKONG LAND</small><h4>Westbund Central project</h4>Next-generation luxury commercial hub on the Huangpu River. The Mainland China growth leg under Strategic Vision 2035.'},
+  {layer:'hkl',lat:39.9100,lng:116.4170,size:12,name:'WF Central, Beijing',body:'<small>HONGKONG LAND</small><h4>WF Central</h4>Operational mixed-use luxury retail + Mandarin Oriental hotel in Wangfujing district.'},
+
+  // Astra (multiple Indonesia spots)
+  {layer:'astra',lat:-6.2088,lng:106.8456,size:18,name:'Jakarta — Astra HQ',body:'<small>ASTRA INTERNATIONAL</small><h4>Headquarters · Jakarta</h4>Indonesia\'s largest conglomerate. Auto (50% 4W share), Astra Honda Motor (78–80% 2W share), Astra Financial Services, United Tractors, agribusiness, healthcare.'},
+  {layer:'astra',lat:-6.4036,lng:106.7942,size:13,name:'Karawang Auto Plant',body:'<small>ASTRA INTERNATIONAL</small><h4>Toyota Manufacturing JV</h4>Major auto manufacturing JV in Karawang industrial zone outside Jakarta.'},
+  {layer:'astra',lat:-3.5167,lng:115.5667,size:12,name:'Kalimantan — Coal & UT',body:'<small>UNITED TRACTORS</small><h4>Heavy Equipment & Coal</h4>Komatsu exclusive distribution. Coal mining concessions across South + East Kalimantan.'},
+  {layer:'astra',lat:1.4205,lng:99.1856,size:12,name:'Martabe — Gold',body:'<small>UNITED TRACTORS</small><h4>Agincourt Resources / Martabe</h4>Gold mining (production halted late 2025 — license revocation). 1.6M oz reserves.'},
+
+  // JC&C
+  {layer:'jcc',lat:1.3197,lng:103.7919,size:16,name:'JC&C HQ — Singapore',body:'<small>JARDINE CYCLE & CARRIAGE</small><h4>Headquarters · Singapore</h4>SGX-listed. Holds 50.1% of Astra. Cycle & Carriage dealerships (Mercedes-Benz, Mazda, Kia).'},
+  {layer:'jcc',lat:15.9783,lng:108.2622,size:14,name:'Da Nang — THACO',body:'<small>JC&C / THACO</small><h4>THACO Group · Vietnam</h4>Auto + property local champion. Strategic stake (~26%). One of Vietnam\'s largest private companies.'},
+  {layer:'jcc',lat:10.7769,lng:106.7009,size:13,name:'Ho Chi Minh — REE',body:'<small>JC&C / REE</small><h4>REE Corporation · 41.7%</h4>Renewables, infrastructure, water. Stake increased from 41.4% to 41.7% in 2025.'},
+  {layer:'jcc',lat:3.1390,lng:101.6869,size:12,name:'KL — C&C Malaysia',body:'<small>JARDINE CYCLE & CARRIAGE</small><h4>Cycle & Carriage Malaysia</h4>Mercedes-Benz dealership network.'},
+
+  // DFI Retail (12 markets — show 8 representative)
+  {layer:'dfi',lat:22.3193,lng:114.1694,size:16,name:'DFI HQ — Hong Kong',body:'<small>DFI RETAIL GROUP</small><h4>DFI Headquarters · Hong Kong</h4>~7,600 outlets. Banners: Mannings, 7-Eleven, Wellcome, IKEA. yuu loyalty: 33m members. DFIQ ad platform.'},
+  {layer:'dfi',lat:1.3521,lng:103.8198,size:14,name:'Singapore',body:'<small>DFI RETAIL</small><h4>Singapore</h4>Cold Storage, Guardian, 7-Eleven, IKEA franchise.'},
+  {layer:'dfi',lat:14.5995,lng:120.9842,size:13,name:'Manila',body:'<small>DFI RETAIL</small><h4>Philippines</h4>Mannings drug stores. Robinsons stake divested 2025.'},
+  {layer:'dfi',lat:13.7563,lng:100.5018,size:13,name:'Bangkok',body:'<small>DFI RETAIL</small><h4>Thailand</h4>Guardian health & beauty network.'},
+  {layer:'dfi',lat:-6.2088,lng:106.8456,size:12,name:'Jakarta — Guardian',body:'<small>DFI RETAIL</small><h4>Indonesia</h4>Guardian franchise expansion via partner model — high-margin H&B.'},
+  {layer:'dfi',lat:21.0285,lng:105.8542,size:12,name:'Hanoi — Vietnam',body:'<small>DFI RETAIL</small><h4>Vietnam</h4>Health & beauty network.'},
+  {layer:'dfi',lat:25.0330,lng:121.5654,size:12,name:'Taipei — IKEA',body:'<small>DFI RETAIL</small><h4>Taiwan</h4>IKEA franchise.'},
+  {layer:'dfi',lat:11.5564,lng:104.9282,size:11,name:'Phnom Penh',body:'<small>DFI RETAIL</small><h4>Cambodia</h4>Selected operations.'},
+
+  // Mandarin Oriental
+  {layer:'moh',lat:22.2820,lng:114.1588,size:13,name:'Mandarin Oriental Hong Kong',body:'<small>MANDARIN ORIENTAL</small><h4>HK Flagship</h4>Original property (1963). Brand-defining icon.'},
+  {layer:'moh',lat:51.5024,lng:-0.1583,size:13,name:'London Hyde Park',body:'<small>MANDARIN ORIENTAL</small><h4>London Hyde Park</h4>European flagship. Brand-defining property.'},
+  {layer:'moh',lat:48.8566,lng:2.3522,size:12,name:'Paris',body:'<small>MANDARIN ORIENTAL</small><h4>Mandarin Oriental Paris</h4>Saint-Honoré luxury.'},
+  {layer:'moh',lat:13.7563,lng:100.5018,size:12,name:'Bangkok — Original',body:'<small>MANDARIN ORIENTAL</small><h4>Mandarin Oriental Bangkok</h4>The original property (1876). Riverfront icon.'},
+  {layer:'moh',lat:35.6762,lng:139.6503,size:12,name:'Tokyo Nihonbashi',body:'<small>MANDARIN ORIENTAL</small><h4>Tokyo</h4>Top of Nihonbashi.'},
+  {layer:'moh',lat:46.2044,lng:6.1432,size:12,name:'Geneva',body:'<small>MANDARIN ORIENTAL</small><h4>Geneva</h4>Lakefront flagship.'},
+  {layer:'moh',lat:40.7589,lng:-73.9851,size:12,name:'New York Columbus Circle',body:'<small>MANDARIN ORIENTAL</small><h4>New York</h4>Time Warner Center.'},
+  {layer:'moh',lat:3.1390,lng:101.6869,size:11,name:'Kuala Lumpur',body:'<small>MANDARIN ORIENTAL</small><h4>KLCC</h4>Petronas Twin Towers location.'},
+
+  // Jardine Pacific
+  {layer:'jpac',lat:22.3193,lng:114.1694,size:14,name:'Jardine Pacific HQ',body:'<small>JARDINE PACIFIC</small><h4>Hong Kong HQ</h4>Schindler HK 50%, Gammon 50%, JEC, HACTL air cargo. Pizza Hut HK / Taiwan / Vietnam. Sends $100–300m cash to JM parent annually.'},
+  {layer:'jpac',lat:22.3080,lng:113.9185,size:11,name:'HK Airport — HACTL',body:'<small>JARDINE PACIFIC</small><h4>HACTL Air Cargo</h4>Hong Kong Air Cargo Terminals at HKIA.'},
+  {layer:'jpac',lat:25.0330,lng:121.5654,size:11,name:'Taiwan — Pizza Hut',body:'<small>JARDINE PACIFIC</small><h4>Pizza Hut Taiwan</h4>Restaurant turnaround success.'},
+];
+
+sites.forEach(s=>{
+  const m = L.marker([s.lat,s.lng],{icon:makeIcon(COLOR_MAP[s.layer],s.size)});
+  m.bindPopup(s.body,{maxWidth:280});
+  m.addTo(layers[s.layer]);
+});
+
+document.querySelectorAll('.legend-item').forEach(item=>{
+  let active = true;
+  item.style.transition='all .15s';
+  item.addEventListener('click',()=>{
+    const key = item.dataset.layer;
+    if(active){ map.removeLayer(layers[key]); item.style.opacity='.35'; }
+    else { map.addLayer(layers[key]); item.style.opacity='1'; }
+    active=!active;
+  });
+});
+
+/* enable scroll-zoom only when map is hovered */
+map.on('mouseover',()=>map.scrollWheelZoom.enable());
+map.on('mouseout',()=>map.scrollWheelZoom.disable());
+</script>
+</body>
+</html>
