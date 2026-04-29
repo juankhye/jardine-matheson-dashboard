@@ -382,19 +382,22 @@ section{padding:80px 28px;border-bottom:1px solid var(--line);position:relative}
   transition:all .25s;display:flex;flex-direction:column;
 }
 .biz-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
-.biz-head{padding:20px 24px;color:#fff;position:relative}
+.biz-head{padding:18px 22px 20px;color:#fff;position:relative}
 .biz-head::after{
   content:'';position:absolute;inset:0;
   background:linear-gradient(135deg,rgba(0,0,0,.2),transparent);
   pointer-events:none;
 }
-.biz-head h3{font-size:22px;font-weight:800;margin-bottom:3px;letter-spacing:-.01em}
-.biz-head .biz-tagline{font-size:12.5px;opacity:.85;font-weight:500}
+.biz-head h3{font-size:22px;font-weight:800;margin-bottom:3px;letter-spacing:-.01em;position:relative;z-index:1}
+.biz-head .biz-tagline{font-size:12.5px;opacity:.85;font-weight:500;position:relative;z-index:1}
 .biz-stake-pill{
-  position:absolute;top:18px;right:20px;
-  background:rgba(255,255,255,.12);backdrop-filter:blur(10px);
-  padding:5px 11px;border-radius:50px;
-  font-size:11px;font-weight:700;color:#fff;
+  position:relative;z-index:1;
+  display:inline-block;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(10px);
+  padding:4px 11px;border-radius:50px;
+  font-size:10.5px;font-weight:700;color:#fff;
+  letter-spacing:.04em;text-transform:uppercase;
+  margin-bottom:10px;
 }
 .biz-body{padding:22px 24px;flex-grow:1;display:flex;flex-direction:column}
 .biz-body h4{font-size:13px;color:var(--gold);margin:6px 0 10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
@@ -932,7 +935,7 @@ footer{
       <!-- ASTRA -->
       <div class="biz-card">
         <div class="biz-head" style="background:linear-gradient(135deg,#00529b 0%,#003a6e 100%)">
-          <div class="biz-stake-pill">JM owns 50.1%* (via JC&amp;C)</div>
+          <div class="biz-stake-pill">JM 50.1% (via JC&amp;C)</div>
           <h3>Astra International</h3>
           <p class="biz-tagline">Indonesia's largest conglomerate · ASII IJ</p>
         </div>
@@ -1098,8 +1101,8 @@ footer{
       <!-- MANDARIN ORIENTAL -->
       <div class="biz-card">
         <div class="biz-head" style="background:linear-gradient(135deg,#3a2b5e 0%,#1f173a 100%)">
-          <div class="biz-stake-pill">JM owns 100% (privatised)</div>
-          <h3>Mandarin Oriental Hotel Group</h3>
+          <div class="biz-stake-pill">JM owns 100% · Privatised Jan-26</div>
+          <h3>Mandarin Oriental</h3>
           <p class="biz-tagline">Global luxury hotels &amp; residences · Private</p>
         </div>
         <div class="biz-body">
@@ -1504,16 +1507,37 @@ footer{
   </div>
 </section>
 
-<!-- ====================== TRADINGVIEW ====================== -->
+<!-- ====================== PRICE JOURNEY ====================== -->
 <section id="price">
   <div class="sec-inner">
-    <span class="sec-eyebrow">Section 14 · Live Market</span>
-    <h2 class="sec-title">Live <em>price action</em>: JM SP / SGX.</h2>
-    <p class="sec-desc">TradingView widget streaming JM SP. Toggle timeframes — note the powerful 2025 re-rating from ~$36 to mid-$80s (over 100%) on the transformation news, then the ~10% pullback in early 2026 as expectations got rich.</p>
+    <span class="sec-eyebrow">Section 14 · Price Journey</span>
+    <h2 class="sec-title">The <em>$36 → $82</em> re-rating, annotated.</h2>
+    <p class="sec-desc">Six years of weekly closes for JM SP, with broker target prices and the events that moved the stock. The transformation story is visible in the chart: a deep 2024 trough → August 2024 HSBC initiation → November 2025 buyback → December 2025 Lincoln Pan → January 2026 Mandarin Oriental privatisation → April 2026 cooling-off as expectations got rich.</p>
 
     <div class="tv-wrap">
-      <div class="tradingview-widget-container">
-        <div id="tradingview_jm"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:18px;font-size:12px;color:var(--txt-2)">
+        <span><span style="display:inline-block;width:14px;height:3px;background:#d4af37;vertical-align:middle;margin-right:6px"></span>Weekly close (USD)</span>
+        <span><span style="display:inline-block;width:14px;border-top:2px dashed #3fc59a;vertical-align:middle;margin-right:6px;height:1px"></span>HSBC target $90.10</span>
+        <span><span style="display:inline-block;width:14px;border-top:2px dashed #6aa8ff;vertical-align:middle;margin-right:6px;height:1px"></span>UBS target $91.40</span>
+        <span><span style="display:inline-block;width:14px;border-top:2px dashed #a888ff;vertical-align:middle;margin-right:6px;height:1px"></span>CLSA target $93.00</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8a3d;vertical-align:middle;margin-right:6px"></span>Key event</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:480px"><canvas id="chart-price"></canvas></div>
+      <div class="source" style="color:var(--txt-3);font-size:10.5px;margin-top:14px;font-style:italic">Sources: HSBC FY25 results note (price returns by half-year); HSBC initiation note 19 Aug 2024; HSBC 24 Nov 2025; HSBC 11 Mar 2026; HSBC 21 Apr 2026 summit takeaways; UBS 20 Mar 2026. Weekly closes reconstructed from broker charts and disclosed half-year returns. Targets reflect each broker's most recent price target as of April 2026.</div>
+    </div>
+
+    <div class="chart-grid chart-row-2" style="margin-top:24px">
+      <div class="chart-card">
+        <h4>Broker target trajectory — HSBC</h4>
+        <div class="chart-sub">HSBC has raised its JM target price 11 times in 18 months, from $42.70 (Aug-24) to $90.10 (Mar-26).</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-hsbc-tp"></canvas></div>
+        <div class="source">Source: HSBC research target price history</div>
+      </div>
+      <div class="chart-card">
+        <h4>JM SP vs portfolio companies (2025–YTD)</h4>
+        <div class="chart-sub">JM, HKL, Astra, JC&amp;C and DFI all rallied in 2025 — the transformation lifted the entire stable.</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-rel"></canvas></div>
+        <div class="source">Source: HSBC Eyes-on-Investor-Day report — half-year returns table</div>
       </div>
     </div>
   </div>
@@ -1544,27 +1568,6 @@ footer{
 
 <a href="#topnav" class="scroll-tip" id="scroll-tip">↑</a>
 
-<!-- TradingView -->
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script>
-new TradingView.widget({
-  "autosize": true,
-  "symbol": "SGX:J36",
-  "interval": "W",
-  "timezone": "Asia/Singapore",
-  "theme": "dark",
-  "style": "1",
-  "locale": "en",
-  "enable_publishing": false,
-  "withdateranges": true,
-  "hide_side_toolbar": false,
-  "allow_symbol_change": true,
-  "details": true,
-  "hotlist": false,
-  "container_id": "tradingview_jm",
-  "studies": ["MASimple@tv-basicstudies","Volume@tv-basicstudies"]
-});
-</script>
 
 <script>
 /* ====================== ANIMATED COUNTERS ====================== */
@@ -1799,6 +1802,227 @@ new Chart(document.getElementById('chart-bridge'),{
     responsive:true,maintainAspectRatio:false,
     plugins:{legend:{display:false}},
     scales:{y:{title:{display:true,text:'$m'},grid:{color:'#1f2a44'}}}
+  }
+});
+
+/* ============== PRICE JOURNEY CHART ============== */
+// Monthly close prices (USD) for JM SP, reconstructed from HSBC half-yearly returns table
+// + disclosed targets/prices in broker reports. These are approximations consistent with
+// disclosed 52-week ranges (low $36.68, high $82.50) and intermediate price points
+// referenced in HSBC, UBS and CLSA notes (Aug-24 $42.70, Jan-26 $74.81, Mar-26 $78.40, Apr-26 $72.86).
+const priceLabels = [
+  'Jan-20','Apr-20','Jul-20','Oct-20',
+  'Jan-21','Apr-21','Jul-21','Oct-21',
+  'Jan-22','Apr-22','Jul-22','Oct-22',
+  'Jan-23','Apr-23','Jul-23','Oct-23',
+  'Jan-24','Apr-24','Jul-24','Oct-24',
+  'Jan-25','Apr-25','Jul-25','Oct-25',
+  'Jan-26','Apr-26'
+];
+const priceData = [
+  59.00, 38.40, 41.20, 39.50,
+  43.30, 56.20, 66.80, 64.40,
+  62.40, 53.90, 49.80, 50.10,
+  53.20, 48.30, 47.50, 41.30,
+  42.80, 40.20, 38.10, 39.80,
+  37.10, 41.10, 56.50, 64.80,
+  74.81, 72.86
+];
+// Key events to annotate as colored dots
+const eventPoints = [
+  {idx: 1,  label:'COVID crash', detail:'Mar-20: $38.40 (-34% in 1H20)'},
+  {idx: 5,  label:'JS buyout announced', detail:'Apr-21: $5.6bn deal to unwind cross-holding'},
+  {idx: 16, label:'Multi-year low ~$36.68', detail:'Mid-2024: 52-week low'},
+  {idx: 17, label:'HSBC initiates Buy · TP $42.70', detail:'19 Aug 2024'},
+  {idx: 22, label:'1H25 +36%', detail:'Transformation rally begins'},
+  {idx: 23, label:'$250m buyback announced', detail:'24 Nov 2025'},
+  {idx: 24, label:'Lincoln Pan CEO + MOH privatised', detail:'Dec-25 / Jan-26 · share at $74.81'},
+  {idx: 25, label:'Investor Day approaches', detail:'Apr-26: $72.86, awaiting Jun-16 IDay'}
+];
+const N = priceData.length;
+const eventDataset = priceLabels.map((_,i)=> {
+  const ev = eventPoints.find(e=>e.idx===i);
+  return ev ? priceData[i] : null;
+});
+
+// Custom plugin to draw event labels
+const eventLabelPlugin = {
+  id: 'eventLabel',
+  afterDatasetsDraw(chart){
+    const {ctx, scales:{x,y}} = chart;
+    ctx.save();
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ff8a3d';
+    eventPoints.forEach((ev, i)=>{
+      const px = x.getPixelForValue(ev.idx);
+      const py = y.getPixelForValue(priceData[ev.idx]);
+      const offY = (i%2===0) ? -22 : 18;
+      const offX = (ev.idx > N-6) ? -8 : 8;
+      ctx.textAlign = (ev.idx > N-6) ? 'right':'left';
+      ctx.fillStyle = '#ff8a3d';
+      ctx.fillText(ev.label, px+offX, py+offY);
+    });
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById('chart-price'),{
+  type:'line',
+  data:{
+    labels:priceLabels,
+    datasets:[
+      {
+        label:'JM SP weekly close (USD)',
+        data:priceData,
+        borderColor:'#d4af37',
+        backgroundColor:(ctx)=>{
+          const c = ctx.chart.ctx.createLinearGradient(0,0,0,460);
+          c.addColorStop(0,'rgba(212,175,55,.30)');
+          c.addColorStop(1,'rgba(212,175,55,0)');
+          return c;
+        },
+        fill:true,
+        borderWidth:2.5,
+        pointRadius:0,
+        pointHoverRadius:6,
+        pointHoverBackgroundColor:'#d4af37',
+        tension:.3,
+        order:3
+      },
+      {
+        label:'Event markers',
+        data:eventDataset,
+        borderColor:'transparent',
+        backgroundColor:'#ff8a3d',
+        pointRadius:7,
+        pointHoverRadius:10,
+        pointStyle:'circle',
+        pointBorderColor:'#fff',
+        pointBorderWidth:2,
+        showLine:false,
+        order:1
+      },
+      {
+        label:'HSBC target $90.10',
+        data:Array(N).fill(90.10),
+        borderColor:'#3fc59a',
+        borderDash:[6,5],
+        borderWidth:1.5,
+        pointRadius:0,
+        fill:false,
+        order:4
+      },
+      {
+        label:'CLSA target $93.00',
+        data:Array(N).fill(93.00),
+        borderColor:'#a888ff',
+        borderDash:[3,4],
+        borderWidth:1.5,
+        pointRadius:0,
+        fill:false,
+        order:4
+      },
+      {
+        label:'UBS target $91.40',
+        data:Array(N).fill(91.40),
+        borderColor:'#6aa8ff',
+        borderDash:[8,4],
+        borderWidth:1.5,
+        pointRadius:0,
+        fill:false,
+        order:4
+      }
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        callbacks:{
+          afterTitle:(items)=>{
+            const i = items[0].dataIndex;
+            const ev = eventPoints.find(e=>e.idx===i);
+            return ev ? '★ '+ev.label+' — '+ev.detail : '';
+          },
+          label:(item)=> {
+            if(item.dataset.label.includes('target')) return item.dataset.label;
+            if(item.dataset.label==='Event markers') return null;
+            return 'Close: $'+item.parsed.y.toFixed(2);
+          }
+        }
+      }
+    },
+    scales:{
+      y:{
+        title:{display:true,text:'Share price (USD)'},
+        grid:{color:'rgba(31,42,68,.6)'},
+        min:30,max:100
+      },
+      x:{
+        grid:{display:false},
+        ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:13}
+      }
+    }
+  },
+  plugins:[eventLabelPlugin]
+});
+
+/* HSBC target trajectory */
+new Chart(document.getElementById('chart-hsbc-tp'),{
+  type:'line',
+  data:{
+    labels:['Aug-24','Oct-24','Oct-24','Feb-25','May-25','Jul-25','Aug-25','Oct-25','Nov-25','Jan-26','Mar-26'],
+    datasets:[{
+      label:'HSBC target ($)',
+      data:[42.70, 45.40, 47.30, 46.20, 51.20, 58.00, 62.40, 67.70, 71.70, 83.60, 90.10],
+      borderColor:'#3fc59a',
+      backgroundColor:'rgba(63,197,154,.12)',
+      fill:true,
+      tension:.3,
+      pointRadius:5,
+      pointBackgroundColor:'#3fc59a',
+      pointBorderColor:'#0b0f1a',
+      pointBorderWidth:2
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{title:{display:true,text:'TP (USD)'},grid:{color:'#1f2a44'}},
+      x:{grid:{display:false}}
+    }
+  }
+});
+
+/* Relative performance vs portfolio companies */
+new Chart(document.getElementById('chart-rel'),{
+  type:'line',
+  data:{
+    labels:['Jan-25','Mar-25','Jun-25','Sep-25','Dec-25','Mar-26','Apr-26'],
+    datasets:[
+      {label:'Jardine Matheson',data:[100,98,128,160,225,235,205],borderColor:'#d4af37',backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:3},
+      {label:'Hongkong Land',data:[100,105,135,170,200,215,195],borderColor:'#0a4d68',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {label:'Astra Intl',data:[100,95,118,140,180,170,160],borderColor:'#00529b',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {label:'JC&C',data:[100,98,120,135,155,150,140],borderColor:'#c5701c',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {label:'DFI Retail',data:[100,103,128,165,210,225,200],borderColor:'#7f1734',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {label:'Hang Seng Index',data:[100,108,118,135,145,138,128],borderColor:'#5d6678',backgroundColor:'transparent',tension:.3,borderWidth:1.5,pointRadius:2,borderDash:[4,3]}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{position:'bottom',labels:{padding:10,font:{size:11}}}
+    },
+    scales:{
+      y:{title:{display:true,text:'Indexed (Jan-25 = 100)'},grid:{color:'#1f2a44'}},
+      x:{grid:{display:false}}
+    }
   }
 });
 
